@@ -1,0 +1,3046 @@
+% This is samplepaper.tex, a sample chapter demonstrating the
+% LLNCS macro package for Springer Computer Science proceedings;
+% Version 2.21 of 2022/01/12
+%
+\documentclass[runningheads]{llncs}
+%
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{graphicx}
+\usepackage[T1]{fontenc}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage[portuguese]{babel}
+\usepackage{booktabs}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{pgfgantt}
+\usepackage{pdflscape}
+
+\raggedbottom
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
+% T1 fonts will be used to generate the final print and online PDFs,
+% so please use T1 fonts in your manuscript whenever possible.
+% Other font encondings may result in incorrect characters.
+%
+\usepackage{graphicx}
+% Used for displaying a sample figure. If possible, figure files should
+% be included in EPS format.
+%
+% If you use the hyperref package, please uncomment the following two lines
+% to display URLs in blue roman font according to Springer's eBook style:
+%\usepackage{color}
+%\renewcommand\UrlFont{\color{blue}\rmfamily}
+%\urlstyle{rm}
+% 
+\pagestyle{plain}
+\begin{document}
+        \thispagestyle{empty}
+
+        \begin{center}
+                \includegraphics[width=0.5\textwidth]{../imagens/UM.png}\\
+                \vspace{0.1cm}
+                {\large \textbf{Unidade Curricular de Base de Dados 2025/2026}}
+                \title{Relatório : FestivaliUM}
+        \end{center}
+        \vspace{0.5cm}
+        
+        % titulo do relatório
+        \begin{center}
+                {\large \textbf{Relatório de Projeto : EvenSync }}\\
+                \vspace{0.5cm}
+        \end{center}      
+
+        %nome dos autores
+        \begin{center}
+                {\normalsize{
+                \textbf{André Marques - A111634{\hspace{1cm}}},
+                \textbf{Bruno Freitas - A110016{\hspace{1cm}}},
+                \textbf{João Ribeiro - A111041{\hspace{1cm}}},
+                \textbf{Tiago Santos - A110313{\hspace{1cm}}},
+                \textbf{Nelson Antunes - A110360{\hspace{1cm}}}}
+                }
+        \end{center}
+
+        \begin{center}
+                {\normalsize{Data de Entrega : 15 de Maio de 2026}}
+        \end{center}
+
+        \newpage
+        \pagenumbering{roman}
+        \begin{abstract}
+        António Carlos Silva Abelha demonstrou, ao longo da sua carreira académica, uma grande paixão por partilhar 
+        conhecimento e organizar eventos. Contudo, a falta de uma estrutura centralizada provocava a perda 
+        de detalhes importantes e dificultava a gestão de inscrições e de pagamentos. Perante esta situação, 
+        considerou que a solução para o problema passaria pela criação de um Sistema de Gestão de Bases de 
+        Dados (SGBD) que permitisse armazenar e organizar de forma estruturada toda a informação da sua 
+        plataforma \textit{EvenSync}, tendo encomendado o seu desenvolvimento a um grupo de alunos da Licenciatura 
+        em Engenharia Informática da Universidade do Minho.
+
+        \vspace{0.3cm}
+        Este documento descreve o processo de desenvolvimento realizado pela equipa de alunos. Numa fase inicial, 
+        o cliente expôs a necessidade de criação de uma base de dados e definiu o contexto em que esta seria 
+        desenvolvida. Seguiu-se a definição do plano de execução do projeto e do método de levantamento de requisitos. 
+        Os requisitos foram recolhidos e consolidados através de uma abordagem híbrida que combinou entrevistas detalhadas 
+        com o cliente, análise documental, \textit{benchmarking} de mercado e sessões de \textit{brainstorming} da equipa, 
+        sendo posteriormente organizados e validados de forma estruturada.
+
+        \vspace{0.3cm}
+        Com base nos requisitos identificados, procedeu-se à criação e documentação de um diagrama Entidade-Relacionamento 
+        (ER), que foi posteriormente transformado num modelo lógico relacional. Este modelo foi normalizado até à Terceira 
+        Forma Normal (3FN), de modo a garantir a integridade dos dados e a redução de redundância. A validação do modelo 
+        lógico foi realizada através da definição e análise de interrogações recorrendo à álgebra relacional.
+
+        \vspace{0.3cm}
+        O modelo lógico validado foi convertido para um modelo físico no Sistema de Gestão de Bases de Dados MySQL. 
+        Nesta fase foram criados utilizadores da base de dados com diferentes níveis de privilégio, procedeu-se ao 
+        povoamento da base de dados e à implementação das interrogações em SQL. Adicionalmente, foram definidas vistas 
+        de utilização, índices, bem como alguns procedimentos, funções e gatilhos essenciais, com o objetivo de garantir 
+        o cumprimento das regras de negócio, melhorar o desempenho das consultas e assegurar a consistência dos dados 
+        armazenados.
+        
+        \vspace{0.5cm}
+        \noindent \textbf{Área de Aplicação:} Desenho e Arquitetura de Sistemas de Bases de Dados
+        
+        \noindent \textbf{Palavras-Chave:} Bases de Dados, Diagramas Entidade-Relacionamento, Modelo Relacional, Normalização de Bases de Dados Relacionais, Álgebra Relacional, SQL, MySQL
+        \end{abstract}
+
+        \newpage
+        \renewcommand{\contentsname}{Índice}
+        \renewcommand{\listfigurename}{Lista de Figuras}
+        \renewcommand{\listtablename}{Lista de Tabelas}
+        \addtocontents{toc}{\protect\thispagestyle{plain}}
+        \pagestyle{plain}
+        \tableofcontents
+        \thispagestyle{plain}
+
+        \newpage
+        \listoffigures
+
+        \newpage
+        \listoftables
+        
+        \newpage
+        \pagenumbering{arabic}
+
+        \section{Definição do Sistema}
+                \subsection{Contexto de aplicação}
+                
+                António Carlos Silva Abelha, professor universitário durante mais de três décadas, sempre nutriu uma paixão 
+                pela partilha de conhecimento e pelos eventos académicos que ao longo da sua carreira organizou 
+                e frequentou. 
+                
+                \vspace{0.3cm}
+                Após a sua reforma, ao continuar ligado ao mundo dos eventos, deparou-se repetidamente 
+                com um problema que conhecia bem: a organização de eventos era, na sua grande maioria, 
+                fragmentada e ineficiente, assente em processos manuais e ferramentas dispersas que dificultavam 
+                a gestão dos participantes, horários e recursos. 
+                
+                \vspace{0.3cm}
+                Determinado a encontrar uma solução, António Carlos Silva Abelha decidiu colocar a sua experiência ao serviço de 
+                um novo projeto e criar uma plataforma própria de gestão de eventos — assim nasceu a EvenSync.
+                
+                \vspace{0.3cm}
+                Ciente de que um projeto desta natureza exigia uma base sólida de dados, António Carlos Silva Abelha estabeleceu uma parceria com a equipa de 
+                desenvolvimento da Universidade do Minho, que se propôs a desenvolver um Sistema de Gestão de Base de Dados (SGBD) relacional capaz de 
+                suportar toda a informação associada ao EvenSync. O objetivo seria criar uma estrutura que garantisse a organização, integridade e acessibilidade 
+                dos dados, permitindo ao mesmo tempo a gestão eficaz de eventos de diferentes tipologias e a interação entre os vários intervenientes no processo.
+                
+                \subsection{Motivação e Objetivos do Trabalho}
+
+                Atualmente, a maioria das organizações que promove eventos recorre a um conjunto fragmentado de ferramentas 
+                para gerir as diferentes componentes do processo: folhas de cálculo para controlo de inscrições, plataformas 
+                de email para comunicação com participantes, sistemas de pagamento independentes e documentos isolados para a 
+                gestão de salas e horários. Foi precisamente este cenário que António Carlos Silva Abelha, professor universitário durante 
+                mais de três décadas, encontrou ao continuar ligado ao mundo dos eventos após a sua reforma. Habituado a organizar 
+                e participar em conferências e seminários académicos, deparou-se repetidamente com a mesma realidade: a informação 
+                encontrava-se dispersa, sem qualquer ligação entre si, tornando-se cada vez mais difícil de manter — um participante 
+                inscrito não estava automaticamente associado à sua fatura, nem ao certificado que lhe devia ser emitido.
+                
+                \vspace{0.3cm}
+                A falta de uma estrutura centralizada provocava não apenas a perda de contexto e detalhes importantes, mas
+                também a impossibilidade de realizar análises eficazes sobre a atividade da organização. Dados sobre taxas 
+                de ocupação de salas, participação por tipo de evento ou receitas geradas ficavam inacessíveis ou exigiam 
+                um esforço manual considerável para serem compilados. Determinado a resolver este problema, António Carlos Silva Abelha 
+                decidiu tomar a iniciativa e criar a sua própria solução.
+                
+                \vspace{0.3cm}
+                Perante esta situação, e em parceria com a equipa de desenvolvimento da Universidade do Minho, considerou-se
+                que a solução passaria por um Sistema de Gestão de Base de Dados que permitisse catalogar, gerir e consultar
+                toda a informação associada aos eventos de forma estruturada e duradoura. Inspirados por esta necessidade, 
+                definiram-se os seguintes objetivos para o EvenSync:
+
+                \begin{itemize}
+                        \item Estruturar a informação relacionada com eventos, participantes, oradores, salas, inscrições, pagamentos e certificados, suportando múltiplas tipologias de eventos em simultâneo;
+                        \item Facilitar o armazenamento e recuperação de dados, garantindo que a informação se mantém organizada, íntegra e facilmente acessível;
+                        \item Apoiar a gestão operacional dos eventos, fornecendo mecanismos de consulta, vistas e relatórios que respondam às necessidades dos utilizadores do sistema;
+                        \item Assegurar a integridade referencial dos dados através da definição rigorosa de restrições, procedimentos e gatilhos;
+                        \item Garantir o crescimento contínuo do sistema sem comprometer o seu desempenho, através de uma indexação adequada e de uma estimativa realista do espaço em base de dados.
+                \end{itemize}
+                
+                \subsection{Análise de Viabilidade do Processo}
+                Atualmente, muitas organizações enfrentam dificuldades em manter um registo coerente e sustentável das suas atividades de eventos, 
+                que acabam dispersas entre ferramentas genéricas, comunicações por email e documentos físicos sem qualquer
+                estrutura comum. Surge, assim, a necessidade de um sistema que centralize toda esta informação de forma duradoura e consultável.
+               
+                \vspace{0.3cm}
+                Do ponto de vista \textbf{técnico}, o projeto é totalmente viável. As tecnologias selecionadas — nomeadamente o MySQL 
+                como SGBD relacional — são amplamente utilizadas, estáveis, bem documentadas e suportam facilmente o volume de dados
+                previsto para uma aplicação desta natureza. A equipa possui os conhecimentos necessários para a sua utilização, adquiridos 
+                no âmbito da unidade curricular de Bases de Dados e de outras disciplinas do plano de estudos.
+                
+                \vspace{0.3cm}
+                Do ponto de vista \textbf{económico}, o investimento necessário é praticamente nulo, uma vez que todas as 
+                ferramentas e tecnologias utilizadas são gratuitas ou de código aberto, e o projeto é desenvolvido 
+                em ambiente académico sem custos de infraestrutura adicional.
+                
+                \vspace{0.3cm}
+                Do ponto de vista \textbf{temporal}, o projeto foi planeado para ser desenvolvido entre a data de lançamento do
+                enunciado e o dia 10 de maio de 2026, prazo de entrega definido pelo docente. Este período considera-se suficiente 
+                para completar todas as fases previstas, desde que o plano de execução definido na secção 1.5 seja respeitado.
+                
+                Deste modo, considera-se que o EvenSync é um projeto viável e sustentável, tanto no âmbito técnico como académico.
+
+                \subsection{Recursos e Equipa de Trabalho}
+                No âmbito deste projeto, os recursos humanos estão divididos em duas categorias: \textbf{pessoal interno} e \textbf{pessoal externo}. O \textit{pessoal interno} corresponde ao cliente — ou seja, a pessoa que identificou o problema, idealizou a solução e encomendou o seu desenvolvimento. O \textit{pessoal externo} corresponde à equipa técnica que foi recrutada para concretizar o projeto.
+
+                O ``pessoal interno'' é representado pelo seguinte indivíduo:
+                \begin{itemize}
+                        \item \textbf{António Carlos Silva Abelha:} Licenciado em Engenharia de Sistemas e Informática, Mestre em Informática de Gestão e Doutorado em Informática pela Universidade do Minho. É o idealizador do projeto EvenSync. Após ter participado na organização de um seminário académico, confrontou-se com as dificuldades práticas da gestão manual de inscrições, presenças e certificados, o que o levou a conceber a ideia de uma plataforma centralizada de gestão de eventos. Ciente de que não conseguiria concretizar sozinho o projeto, procurou o apoio de uma equipa com competências técnicas em Bases de Dados.
+                \end{itemize}
+
+                \vspace{0.3cm}
+                O "pessoal externo" é constituído pela equipa de cinco alunos de Ciências da Computação recrutada pelo próprio António Carlos Silva Abelha, responsável pelo desenvolvimento 
+                do sistema, pela sua implementação e testagem. Apresentam conhecimentos sólidos em modelação de bases de dados, programação em SQL, design de sistemas de informação 
+                e metodologias de desenvolvimento. Os nomes dos integrantes desta equipa são André Marques, Bruno Freitas, João Ribeiro, Tiago Santos e Nelson Antunes, todos estudantes da Licenciatura em Ciências da Computação da Universidade do Minho. 
+                A equipa é responsável por todas as fases do projeto, desde a análise de requisitos até à implementação física da base de dados, garantindo que o sistema desenvolvido atende às necessidades do cliente e cumpre os objetivos definidos.
+
+                \subsection{Plano de Execução do Projeto}
+
+                A equipa reuniu-se com António Carlos Silva Abelha para planear o desenvolvimento do SGBD e definir a calendarização das tarefas. O plano foi estruturado em 6 fases com duração total de 9 semanas (março a maio de 2026), tendo em conta o prazo de entrega estipulado e os períodos de maior carga académica da equipa. A cada tarefa foi atribuído um responsável, garantindo uma distribuição equilibrada do trabalho. O diagrama de Gantt da Figura~\ref{fig:gantt} permite visualizar a duração de cada fase, os responsáveis e as dependências sequenciais entre tarefas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{../imagens/gantt.pdf}
+\caption{Diagrama de Gantt do Projeto EvenSync (Março -- Maio 2026)}
+\label{fig:gantt}
+\end{figure}
+        
+
+        % PONTO 2
+        \section{Levantamento e Análise de Requisitos}
+
+                \subsection{Método de Levantamento e de Análise de Requisitos Adotado}
+
+                A definição de uma base de dados adequada ao contexto do EvenSync exigiu, numa primeira etapa, uma
+                compreensão aprofundada das necessidades reais do cliente. Para tal, a equipa adotou uma abordagem
+                híbrida e colaborativa, combinando \textbf{entrevistas estruturadas} com sessões de \textbf{\textit{brainstorming}}.
+                As entrevistas com António Carlos Silva Abelha, idealizador do projeto, permitiram capturar requisitos explícitos,
+                preferências e restrições operacionais que dificilmente emergiriam em questionários escritos.
+
+                \vspace{0.2cm}
+
+                Estas entrevistas decorreram ao longo da terceira semana do plano de execução. Cada membro
+                da equipa ficou responsável por conduzir a análise relativa a um subconjunto de funcionalidades do
+                sistema. Posteriormente, a equipa reuniu-se em sessões de \textit{brainstorming} para cruzar
+                ideias, detetar requisitos implícitos (que o cliente não expressou diretamente, mas que são
+                essenciais para a consistência do sistema) e resolver possíveis conflitos lógicos.
+
+                \vspace{0.2cm}
+
+                Para além destas abordagens interativas, o processo foi complementado por uma rigorosa
+                \textbf{análise documental} do caso de estudo fundacional e pela técnica de
+                \textbf{\textit{benchmarking}}. A equipa analisou plataformas reais de mercado (como a
+                \textit{Eventbrite} e o \textit{Meetup}) para aferir as melhores práticas da indústria,
+                garantindo que não fossem negligenciados dados essenciais de registo ou características típicas
+                da gestão profissional de eventos.
+
+                \vspace{0.2cm}
+
+                A combinação das entrevistas e \textit{brainstorming} com a pesquisa documental e de mercado
+                revelou-se altamente eficaz. O contacto com o cliente esclareceu ambiguidades funcionais,
+                enquanto as sessões de debate interno e a análise de sistemas similares garantiram que a
+                arquitetura planeada seria técnica e logicamente robusta. Após esta fase iterativa, os
+                requisitos recolhidos foram validados e organizados de forma estruturada, conforme apresentado
+                na subsecção seguinte.
+
+                \newpage
+                \subsection{Organização dos Requisitos Levantados}
+
+                \subsubsection{Critérios de Classificação}\mbox{}\\
+
+                Concluída a fase de recolha, os requisitos foram sistematizados segundo três categorias distintas,
+                seguindo a classificação clássica da engenharia de bases de dados: \textbf{Descrição} (toda a informação
+                que o sistema deverá armazenar de forma persistente), \textbf{Manipulação} (as operações e
+                consultas que o sistema deverá disponibilizar aos seus utilizadores) e \textbf{Controlo}
+                (as restrições e regras de negócio que o sistema deverá impor de forma automática). A cada
+                requisito foi atribuído um identificador único --- RD para Descrição (Dados), RM para Manipulação e RC para
+                Controlo --- de modo a garantir a rastreabilidade do mesmo nas fases subsequentes do projeto.
+
+                \subsubsection{Organização dos Requisitos Levantados}\mbox{}\\
+
+                Após a aplicação do método de levantamento descrito na Secção~2.1, foi obtido um conjunto
+                de requisitos para o sistema EvenSync. Posteriormente, os requisitos foram divididos em três
+                tabelas distintas, de acordo com a sua categoria: Requisitos de Descrição (RD), Requisitos de
+                Manipulação (RM) e Requisitos de Controlo (RC), para facilitar a consulta, validação e posterior
+                utilização nas fases de modelação conceptual, lógica e implementação física.
+
+                \begin{table}[H]
+                \centering
+                \begin{tabular}{|c|p{0.62\textwidth}|c|}
+                \hline
+                \textbf{ID} & \textbf{Requisitos de Descrição (RD)} & \textbf{Analista} \\ \hline
+                RD1 & O sistema deve permitir registar eventos com um identificador único, nome, tipo (conferências, workshops, eventos corporativos, seminários), número de edição, datas de início e fim, localização, capacidade máxima e descrição. & João Ribeiro \\ \hline
+                RD2 & O sistema deve permitir registar organizadores com um identificador único, nome, email e telefone. & João Ribeiro \\ \hline
+                RD3 & O sistema deve permitir associar um ou mais organizadores a cada evento, sendo que um organizador pode gerir múltiplos eventos. & João Ribeiro \\ \hline
+                RD4 & O sistema deve permitir registar sessões associadas a um evento, com um identificador único, título, sala, data, hora de início, hora de fim e descrição. & João Ribeiro \\ \hline
+                RD5 & O sistema deve permitir registar oradores com um identificador único, nome, email e especialidade. & Tiago Santos \\ \hline
+                RD6 & O sistema deve permitir associar um ou mais oradores a cada sessão, sendo que um orador pode apresentar múltiplas sessões. & Bruno Freitas \\ \hline
+                RD7 & O sistema deve permitir registar participantes com um identificador único, nome, email, telefone e organização ou instituição. & Bruno Freitas \\ \hline
+                RD8 & O sistema deve permitir registar inscrições de participantes em eventos, com um identificador único, data de inscrição e estado (confirmada, pendente ou cancelada). & João Ribeiro \\ \hline
+                RD9 & O sistema deve permitir registar pagamentos associados a inscrições, com um identificador único, valor, data de pagamento, método de pagamento e estado. & André Marques \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Requisitos de Descrição do EvenSync} \label{tab:requisitos_rd}
+                \end{table}
+
+                \vspace{0.2cm}
+
+                \begin{table}[H]
+                \centering
+                \begin{tabular}{|c|p{0.62\textwidth}|c|}
+                \hline
+                \textbf{ID} & \textbf{Requisitos de Manipulação (RM)} & \textbf{Analista} \\ \hline
+                RM1 & Deve ser possível consultar todos os eventos registados no sistema, com possibilidade de filtrar por tipo, data ou localização. & André Marques \\ \hline
+                RM2 & Deve ser possível consultar o programa completo de um evento, listando todas as sessões com os respetivos horários, salas e oradores associados. & André Marques \\ \hline
+                RM3 & Deve ser possível consultar todos os inscritos num determinado evento, bem como o estado da sua inscrição. & André Marques \\ \hline
+                RM4 & Deve ser possível consultar o histórico de inscrições de um participante, incluindo os eventos em que participou e os respetivos estados. & Nelson Antunes \\ \hline
+                RM5 & Deve ser possível consultar o total de receitas geradas por um evento, com base nos pagamentos com estado pago. & Nelson Antunes \\ \hline
+                RM6 & Deve ser possível obter a lista de eventos com maior taxa de ocupação, calculada com base no rácio entre o número de inscrições confirmadas e a capacidade máxima do evento. & Nelson Antunes \\ \hline
+                RM7 & Deve ser possível consultar os oradores que apresentam sessões de um determinado evento. & Nelson Antunes \\ \hline
+                RM8 & Deve ser possível consultar todas as sessões agendadas numa determinada sala ou num intervalo de datas. & Tiago Santos \\ \hline
+                RM9 & Deve ser possível consultar os oradores atribuídos a uma determinada sessão. & Bruno Freitas \\ \hline
+                RM10 & Deve ser possível consultar os pagamentos com estado pendente ou rejeitado, identificando o participante e o evento associados. & André Marques \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Requisitos de Manipulação do EvenSync} \label{tab:requisitos_rm}
+                \end{table}
+
+                \vspace{0.2cm}
+
+                \begin{table}[H]
+                \centering
+                \begin{tabular}{|c|p{0.62\textwidth}|c|}
+                \hline
+                \textbf{ID} & \textbf{Requisitos de Controlo (RC)} & \textbf{Analista} \\ \hline
+                RC1 & O sistema deve garantir que um participante não pode ter mais do que uma inscrição ativa no mesmo evento. & Tiago Santos \\ \hline
+                RC2 & O sistema deve garantir que cada inscrição tem, no máximo, um pagamento associado. & Tiago Santos \\ \hline
+                RC3 & O sistema deve garantir que o email de cada participante, orador e organizador é único no sistema. & João Ribeiro \\ \hline
+                RC4 & Apenas os organizadores podem criar, editar ou eliminar eventos. & João Ribeiro \\ \hline
+                RC5 & Apenas os organizadores podem gerir os dados de participantes e emitir relatórios financeiros. & João Ribeiro \\ \hline
+                RC6 & O sistema deve impedir o registo de sessões com sobreposição de horário na mesma sala e no mesmo evento. & João Ribeiro \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Requisitos de Controlo do EvenSync} \label{tab:requisitos_rc}
+                \end{table}
+
+                \newpage
+                \subsubsection{Resumo dos Requisitos Identificados}\mbox{}\\
+
+                O processo de levantamento resultou na identificação de um total de 25 requisitos,
+                distribuídos da seguinte forma:
+                \begin{itemize}
+                    \item Requisitos de Descrição (RD): 9 requisitos
+                    \item Requisitos de Manipulação (RM): 10 requisitos
+                    \item Requisitos de Controlo (RC): 6 requisitos
+                \end{itemize}
+
+                Os requisitos abrangem as 7 entidades principais do sistema identificadas para a
+                plataforma: Evento, Organizador, Sessão, Orador, Participante, Inscrição e Pagamento. A
+                análise e validação geral dos requisitos é apresentada na Secção~2.3.
+
+                \subsubsection{Ligação à Fase Seguinte}\mbox{}\\
+
+                Os requisitos levantados nesta fase constituem o alicerce direto da modelação conceptual
+                apresentada na Secção~3. Cada entidade identificada no Diagrama Entidade-Relacionamento
+                decorre diretamente de um ou mais requisitos de descrição (RD1--RD9), e cada restrição de
+                cardinalidade ou regra de integridade definida no modelo corresponde a um requisito de
+                controlo (RC1--RC6). Esta rastreabilidade garante que nenhuma decisão de modelação
+                foi tomada de forma arbitrária, mas sim fundamentada nas necessidades reais do cliente.
+
+                \subsection{Análise e Validação Geral dos Requisitos}
+
+                Concluída a organização dos requisitos, a equipa procedeu a uma análise crítica e detalhada
+                do conjunto obtido, com o objetivo de verificar a sua qualidade antes de o utilizar como base
+                para a modelação conceptual. Esta validação incidiu sobre três propriedades fundamentais:
+                completude, consistência e não ambiguidade.
+
+                \vspace{0.2cm}
+
+                \textbf{Completude.} Os requisitos cobrem de forma abrangente todas as entidades centrais
+                do domínio do EvenSync --- eventos, sessões, organizadores, oradores, participantes,
+                inscrições e pagamentos --- estando diretamente alinhados com os objetivos enunciados
+                na Secção~1.2. Não foi identificada nenhuma funcionalidade essencial em falta.
+
+                \vspace{0.2cm}
+
+                \textbf{Consistência.} As regras de controlo (RC1--RC6) foram definidas de forma complementar
+                e coerente com os requisitos de descrição (RD1--RD9) e de manipulação (RM1--RM10), não existindo
+                qualquer contradição entre eles. A título de exemplo, a restrição RC3 (unicidade de email)
+                decorre naturalmente da existência dos atributos de email definidos em RD2, RD5 e RD7,
+                reforçando a integridade do sistema sem criar conflitos.
+
+                \vspace{0.2cm}
+
+                \textbf{Não Ambiguidade.} Cada requisito foi redigido com linguagem precisa e objetiva.
+                Sempre que as respostas do cliente apresentavam formulações vagas ou passíveis de
+                interpretações múltiplas, a equipa procedeu à sua reformulação em conjunto com o cliente,
+                garantindo que o significado final era único e inequívoco.
+
+                \vspace{0.2cm}
+
+                \textbf{Validação com o Cliente.} Por fim, o conjunto de requisitos foi submetido a uma
+                validação final com o próprio António Carlos Silva Abelha, que confirmou que os requisitos levantados
+                refletem fielmente as suas expectativas e necessidades para a plataforma EvenSync,
+                podendo assim servir de alicerce à fase de modelação que se segue.
+
+        % PONTO 3
+        \newpage
+        \section{Modelação Conceptual}
+                \subsection{Apresentação da Abordagem de Modelação Realizada}
+
+                Concluída a recolha e análise dos requisitos (Capítulo~2), a equipa iniciou o planeamento
+                da estrutura da base de dados. A modelação conceptual teve como objetivo representar, de
+                forma rigorosa e estruturada, o domínio do sistema EvenSync, servindo de ponte entre o
+                catálogo de requisitos e as fases posteriores de modelação lógica e implementação física.
+
+                \vspace{0.2cm}
+
+                A abordagem seguida combinou uma perspetiva \textbf{\textit{top-down}} com validações
+                \textbf{\textit{bottom-up}}. A partir dos Requisitos de Descrição (RD1--RD9) e da narrativa do
+                caso de estudo, foram identificados os objetos com identidade própria e relevância
+                operacional. Os Requisitos de Controlo (RC1--RC6) orientaram a definição de restrições de
+                cardinalidade e regras de negócio. Os Requisitos de Manipulação (RM1--RM10) serviram como
+                critério de validação, garantindo que cada consulta prevista é respondível através das
+                entidades e relacionamentos modelados.
+
+                \vspace{0.2cm}
+
+                Desta análise resultaram \textbf{7 entidades principais}:
+                \begin{itemize}
+                    \item \textbf{Evento} (RD1, RD3) --- entidade central do sistema; representa as conferências, workshops e eventos corporativos a gerir;
+                    \item \textbf{Organizador} (RD2, RD3) --- responsável pela gestão e supervisão de um ou vários eventos;
+                    \item \textbf{Sessão} (RD4) --- atividade ou palestra que ocorre dentro de um determinado evento;
+                    \item \textbf{Orador} (RD5, RD6) --- especialista ou convidado que apresenta numa ou mais sessões;
+                    \item \textbf{Participante} (RD7, RD8) --- utilizador que se regista na plataforma e se inscreve em eventos;
+                    \item \textbf{Inscrição} (RD8, RC1, RC2) --- registo formal da participação de um utilizador num evento;
+                    \item \textbf{Pagamento} (RD9, RC2) --- transação financeira que valida e confirma uma inscrição.
+                \end{itemize}
+
+                \vspace{0.2cm}
+
+                O modelo conceptual foi construído recorrendo ao \textbf{Modelo Entidade-Relacionamento
+                (ER)}, utilizando o \textbf{brModelo} para a produção do diagrama. Foram definidas entidades
+                fortes, relacionamentos binários com cardinalidades explícitas (1:1, 1:N, N:M) e atributos
+                simples e compostos, em conformidade com as regras de negócio observadas nos requisitos.
+
+                \vspace{0.2cm}
+
+                Assim, a equipa começou por identificar as entidades e os relacionamentos entre elas
+                (Secções~3.2 e~3.3), caracterizou depois os atributos de cada entidade (Secção~3.4),
+                e finalmente produziu o Diagrama ER completo do sistema (Secção~3.5).
+
+
+                \subsection{Identificação e Caracterização das Entidades}
+
+                A identificação das entidades resulta da análise dos Requisitos de Descrição (RD1--RD9)
+                apresentados no Capítulo~2. Uma entidade representa um conjunto de objetos com existência
+                independente que partilham propriedades comuns e necessitam de armazenamento persistente.
+
+                \vspace{0.2cm}
+
+                A Tabela~\ref{tab:entidades} apresenta uma síntese das 7 entidades identificadas para
+                o sistema EvenSync.
+
+                \begin{table}[H]
+                \centering
+                \begin{tabular}{|p{0.18\textwidth}|p{0.45\textwidth}|p{0.22\textwidth}|}
+                \hline
+                \textbf{Entidade} & \textbf{Descrição} & \textbf{Requisitos} \\ \hline
+                Evento       & Conferência, workshop ou evento corporativo a gerir na plataforma & RD1, RD3 \\ \hline
+                Organizador  & Pessoa responsável pela gestão e supervisão de um ou vários eventos & RD2, RD3 \\ \hline
+                Sessão       & Atividade ou palestra que ocorre dentro de um determinado evento & RD4 \\ \hline
+                Orador       & Especialista ou convidado que apresenta numa ou mais sessões & RD5, RD6 \\ \hline
+                Participante & Utilizador que se regista na plataforma e se inscreve em eventos & RD7, RD8 \\ \hline
+                Inscrição    & Registo formal da participação de um utilizador num evento & RD8, RC1, RC2 \\ \hline
+                Pagamento    & Transação financeira que valida e confirma uma inscrição & RD9, RC2 \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Entidades do Sistema EvenSync}
+                \label{tab:entidades}
+                \end{table}
+
+                Nas subsecções seguintes apresenta-se a caracterização detalhada de cada entidade,
+                incluindo justificação, atributos principais e relacionamentos.
+
+                \noindent\begin{minipage}{\textwidth}
+                \subsubsection{Entidade: Evento}\mbox{}\\
+                A entidade \textbf{Evento} foi identificada a partir de RD1 e RD3. Representa a entidade
+                central do sistema EvenSync, correspondendo a qualquer conferência, workshop ou evento
+                corporativo que o cliente António Carlos Silva Abelha pretende gerir. Possui existência independente
+                e é referenciada por praticamente todas as outras entidades do sistema.
+
+                \vspace{0.2cm}
+                \noindent\textit{Atributos principais:}
+                \begin{itemize}
+                    \item \texttt{id\_evento} (chave primária)
+                    \item \texttt{nome} (obrigatório --- RD1)
+                    \item \texttt{tipo} (obrigatório --- RD1: conferências, workshops, eventos corporativos, seminários --- para garantir a integridade dos dados, evitando a entrada de tipos não padronizados que poderiam comprometer a consistência das consultas e relatórios do sistema)
+                    \item \texttt{capacidade} (obrigatório --- RD1: número máximo de participantes)
+                    \item \texttt{descricao} (opcional --- RD1)
+                    \item \texttt{data\_inicio} e \texttt{data\_fim} (obrigatórios --- RD1)
+                    \item \texttt{localizacao} (obrigatório --- RD1)
+                \end{itemize}
+
+                \vspace{0.2cm}
+                \noindent\textit{Relacionamentos principais:}
+                \begin{itemize}
+                    \item Um Evento é gerido por um ou mais Organizadores (N:M --- RD3)
+                    \item Um Evento possui várias Sessões (1:N --- RD4)
+                    \item Um Evento recebe várias Inscrições de Participantes (1:N --- RD8)
+                \end{itemize}
+                \end{minipage}
+
+                \vspace{0.4cm}
+                \noindent\begin{minipage}{\textwidth}
+                \subsubsection{Entidade: Organizador}\mbox{}\\
+                A entidade \textbf{Organizador} foi identificada a partir de RD2 e RD3. Representa a
+                pessoa ou entidade responsável pela criação e gestão operacional dos eventos na
+                plataforma EvenSync.
+
+                \vspace{0.2cm}
+                \noindent\textit{Atributos principais:}
+                \begin{itemize}
+                    \item \texttt{id\_organizador} (chave primária)
+                    \item \texttt{nome} (obrigatório --- RD2)
+                    \item \texttt{email} (obrigatório, único --- RD2, RC3)
+                    \item \texttt{telefone} (obrigatório --- RD2)
+                \end{itemize}
+
+                \vspace{0.2cm}
+                \noindent\textit{Relacionamentos principais:}
+                \begin{itemize}
+                    \item Um Organizador pode gerir múltiplos Eventos (N:M --- RD3)
+                \end{itemize}
+                \end{minipage}
+
+                \vspace{0.4cm}
+                \noindent\begin{minipage}{\textwidth}
+                \subsubsection{Entidade: Sessão}\mbox{}\\
+                A entidade \textbf{Sessão} foi identificada a partir de RD4. Representa uma atividade
+                ou palestra específica que decorre dentro de um evento, com hora e sala próprias.
+
+                \vspace{0.2cm}
+                \noindent\textit{Atributos principais:}
+                \begin{itemize}
+                    \item \texttt{id\_sessao} (chave primária)
+                    \item \texttt{tema} (obrigatório --- RD4)
+                    \item \texttt{sala} (obrigatório --- RD4, RC6)
+                    \item \texttt{data} (obrigatório --- RD4)
+                    \item \texttt{hora\_inicio} e \texttt{hora\_fim} (obrigatórios --- RD4, RC6)
+                \end{itemize}
+
+                \vspace{0.2cm}
+                \noindent\textit{Relacionamentos principais:}
+                \begin{itemize}
+                    \item Uma Sessão pertence a um único Evento (N:1 --- RD4)
+                    \item Uma Sessão é apresentada por um ou mais Oradores (N:M --- RD6)
+                \end{itemize}
+                \end{minipage}
+
+                \vspace{0.4cm}
+                \noindent\begin{minipage}{\textwidth}
+                
+                    \subsubsection{Entidade: Orador}\mbox{}\\
+                A entidade \textbf{Orador} foi identificada a partir de RD5 e RD6. Representa um
+                especialista ou convidado responsável por apresentar o conteúdo de uma ou mais sessões
+                do evento.
+
+                \vspace{0.2cm}
+                \noindent\textit{Atributos principais:}
+                \begin{itemize}
+                    \item \texttt{id\_orador} (chave primária)
+                    \item \texttt{nome} (obrigatório --- RD5)
+                    \item \texttt{email} (obrigatório, único --- RD5, RC3)
+                    \item \texttt{especialidade} (obrigatório --- RD5)
+                \end{itemize}
+
+                \vspace{0.2cm}
+                \noindent\textit{Relacionamentos principais:}
+                \begin{itemize}
+                    \item Um Orador pode apresentar múltiplas Sessões (N:M --- RD6)
+                \end{itemize}
+                \end{minipage}
+
+                \vspace{0.4cm}
+                \noindent\begin{minipage}{\textwidth}
+                \subsubsection{Entidade: Participante}\mbox{}\\
+                A entidade \textbf{Participante} foi identificada a partir de RD7 e RD8. Representa
+                qualquer pessoa que se regista na plataforma EvenSync com o intuito de participar
+                em eventos.
+
+                \vspace{0.2cm}
+                \noindent\textit{Atributos principais:}
+                \begin{itemize}
+                    \item \texttt{id\_participante} (chave primária)
+                    \item \texttt{nome} (obrigatório --- RD7)
+                    \item \texttt{email} (obrigatório, único --- RD7, RC3)
+                    \item \texttt{telemovel} (obrigatório --- RD7)
+                    \item \texttt{organizacao} (opcional --- RD7: instituição ou empresa de origem)
+                \end{itemize}
+
+                \vspace{0.2cm}
+                \noindent\textit{Relacionamentos principais:}
+                \begin{itemize}
+                    \item Um Participante pode realizar múltiplas Inscrições (1:N --- RD8, RC1)
+                \end{itemize}
+                \end{minipage}
+
+                \vspace{0.4cm}
+                \noindent\begin{minipage}{\textwidth}
+                \subsubsection{Entidade: Inscrição}\mbox{}\\
+                A entidade \textbf{Inscrição} foi identificada a partir de RD8, RC1 e RC2. Representa
+                o registo formal da intenção de participação de um Participante num Evento. Trata-se
+                de uma entidade associativa, pois resulta do relacionamento entre Participante e Evento.
+
+                \vspace{0.2cm}
+                \noindent\textit{Atributos principais:}
+                \begin{itemize}
+                    \item \texttt{id\_inscricao} (chave primária)
+                    \item \texttt{data\_inscricao} (obrigatório --- RD8)
+                    \item \texttt{estado} (obrigatório --- RD8: confirmada, pendente ou cancelada)
+                \end{itemize}
+
+                \vspace{0.2cm}
+                \noindent\textit{Restrição crítica (RC1):} Um Participante não pode ter mais do que uma inscrição
+                ativa no mesmo Evento. Esta regra é garantida através de uma chave candidata composta
+                por \texttt{(id\_participante, id\_evento)}.
+
+                \vspace{0.2cm}
+                \noindent\textit{Relacionamentos principais:}
+                \begin{itemize}
+                    \item Uma Inscrição é realizada por um Participante (N:1)
+                    \item Uma Inscrição refere-se a um Evento (N:1)
+                    \item Uma Inscrição tem, no máximo, um Pagamento associado (1:1 --- RC2)
+                \end{itemize}
+                \end{minipage}
+
+                \vspace{0.4cm}
+                \noindent\begin{minipage}{\textwidth}
+                \subsubsection{Entidade: Pagamento}\mbox{}\\
+                A entidade \textbf{Pagamento} foi identificada a partir de RD9 e RC2. Representa a
+                transação financeira que confirma e valida uma inscrição num evento.
+
+                \vspace{0.2cm}
+                \noindent\textit{Atributos principais:}
+                \begin{itemize}
+                    \item \texttt{id\_pagamento} (chave primária)
+                    \item \texttt{valor} (obrigatório --- RD9)
+                    \item \texttt{data\_pagamento} (obrigatório --- RD9)
+                    \item \texttt{metodo} (obrigatório --- RD9: cartão, transferência, MBWay, entre outros)
+                    \item \texttt{estado} (obrigatório --- RD9: pago, pendente, rejeitado)
+                \end{itemize}
+
+                \vspace{0.2cm}
+                \noindent\textit{Restrição crítica (RC2):} Cada Inscrição tem, no máximo, um Pagamento associado,
+                garantindo a unicidade da transação por inscrição.
+
+                \vspace{0.2cm}
+                \noindent\textit{Relacionamentos principais:}
+                \begin{itemize}
+                    \item Um Pagamento está associado a uma única Inscrição (1:1 --- RC2)
+                \end{itemize}
+                \end{minipage}
+
+                \vspace{0.4cm}
+                Esta identificação e caracterização das entidades estabelece a base para a definição
+                dos relacionamentos (Secção~3.3) e dos atributos detalhados de cada entidade (Secção~3.4).
+
+
+                \newpage
+                \subsection{Identificação e Caracterização dos Relacionamentos}
+                
+                Nesta secção apresentam-se os relacionamentos identificados entre as 7 entidades
+                do sistema EvenSync (Evento, Organizador, Sessão, Orador, Participante, Inscrição e Pagamento), 
+                incluindo o seu significado, cardinalidades, participação (total/parcial) e os 
+                requisitos de negócio que os originaram.
+
+                \subsubsection{Visão Global dos Relacionamentos}\mbox{}\\
+
+                A Tabela~\ref{tab:relacionamentos} apresenta a síntese dos 6 relacionamentos 
+                identificados no sistema:
+
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.3}
+                \begin{tabular}{|c|l|l|c|c|c|p{0.22\textwidth}|}
+                \hline
+                \textbf{ID} & \textbf{Relacionamento} & \textbf{Entidades} & \textbf{Card.} & \textbf{Partic.} & \textbf{Requisitos} & \textbf{Descrição} \\ \hline
+                \textbf{R1} & realiza     & Participante $\rightarrow$ Inscrição & 1:N & P:T & RD8, RC1 & Registo de inscrições. \\ \hline
+                \textbf{R2} & pertence    & Inscrição $\rightarrow$ Evento       & N:1 & T:P & RD8      & Associação ao evento. \\ \hline
+                \textbf{R3} & precisa     & Inscrição $\rightarrow$ Pagamento    & 1:1 & P:T & RD9, RC2 & Ligação da transação. \\ \hline
+                \textbf{R4} & gere        & Organizador $\rightarrow$ Evento     & N:M & T:T & RD3      & Gestão do evento. \\ \hline
+                \textbf{R5} & tem         & Evento $\rightarrow$ Sessão          & 1:N & T:T & RD4      & Composição do evento. \\ \hline
+                \textbf{R6} & apresentada & Sessão $\rightarrow$ Orador          & N:M & T:T & RD6      & Atribuição de oradores. \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Síntese dos Relacionamentos do Sistema EvenSync}
+                \label{tab:relacionamentos}
+                \end{table}
+
+                Os relacionamentos acima refletem a lógica de negócio descrita na secção de entidades. 
+                Nas subsecções seguintes, detalha-se cada um destes relacionamentos individualmente.
+
+                \vspace{0.4cm}
+                \newpage
+                \subsubsection{Caracterização Detalhada dos Relacionamentos}\mbox{}\\
+                
+                    \vspace{0.2cm}
+                    \noindent\begin{minipage}{\textwidth}
+                    \noindent\textbf{R1 — realiza (Participante — Inscrição)}\mbox{}\\[0.2cm]
+                    \begin{figure}[H]
+                        \centering
+                        \includegraphics[width=0.6\textwidth]{../imagens/participante_realiza_inscricao.png}
+                        \caption{Relacionamento \textit{realiza} entre Participante e Inscrição}
+                        \label{fig:realiza}
+                    \end{figure}
+                    \end{minipage}
+                        
+                    O relacionamento realiza estabelece a ligação entre um participante e as inscrições que 
+                    este efetua no sistema. Um participante pode realizar zero ou várias inscrições, refletindo 
+                    o facto de que um utilizador registado no sistema pode nunca ter participado em nenhum evento, 
+                    ou, em contrapartida, ter-se inscrito em múltiplos eventos ao longo do tempo. Do lado da inscrição, 
+                    a participação é total e obrigatória: toda e qualquer inscrição tem de estar necessariamente associada 
+                    a um participante, pois não faz sentido existir uma inscrição sem que haja alguém que a tenha 
+                    efetuado. Este relacionamento é do tipo 1:N.
+                    \vspace{0.4cm}
+                    
+                    \noindent\begin{minipage}{\textwidth}
+                    \noindent\textbf{R2 — pertence (Inscrição — Evento)}\mbox{}\\[0.2cm]
+                        \begin{figure}[H]
+                            \centering
+                            \includegraphics[width=0.6\textwidth]{../imagens/inscricao_evento.png}
+                            \caption{Relacionamento \textit{pertence} entre Inscrição e Evento}
+                            \label{fig:pertence}
+                        \end{figure}
+                    \end{minipage}
+
+                        O relacionamento pertence associa cada inscrição ao evento a que diz respeito. Cada inscrição pertence 
+                        obrigatoriamente a um único evento, o que garante que não existem inscrições "soltas" no sistema, sem destino definido. 
+                        Do lado do evento, a participação é parcial: um evento pode existir no sistema sem que nenhuma inscrição lhe tenha sido 
+                        associada ainda, por exemplo, num período anterior à abertura das inscrições. Este relacionamento é também do tipo 1:N, 
+                        onde um evento pode acumular várias inscrições ao longo do tempo.
+                    \vspace{0.4cm}
+                    
+                    \noindent\begin{minipage}{\textwidth}
+                    \noindent\textbf{R3 — precisa (Inscrição — Pagamento)}\mbox{}\\[0.2cm]
+                    \begin{figure}[H]
+                        \centering
+                        \includegraphics[width=0.6\textwidth]{../imagens/inscricao_precisa_pagamento.png}
+                        \caption{Relacionamento \textit{precisa} entre Inscrição e Pagamento}
+                        \label{fig:precisa}
+                    \end{figure}
+                    \end{minipage}
+
+                        O relacionamento \textit{precisa} representa a ligação entre uma inscrição e o respetivo pagamento.
+                        Trata-se do único relacionamento do tipo 1:1 neste modelo, com participação parcial do lado da \textit{Inscrição}
+                        e participação total do lado do \textit{Pagamento} (P:T): uma inscrição pode existir sem que ainda tenha um pagamento
+                        associado (estado \texttt{pendente}), mas todo o pagamento está obrigatoriamente associado a uma inscrição específica.
+                        Esta assimetria reflete a regra de negócio em que o registo de inscrição é criado primeiro e o pagamento pode ser
+                        formalizado posteriormente, não podendo, no entanto, existir um pagamento sem uma inscrição correspondente.
+                    \vspace{0.4cm}
+                    
+                    \noindent\begin{minipage}{\textwidth}
+                    \noindent\textbf{R4 — gere (Organizador — Evento)}\mbox{}\\[0.2cm]
+                        \begin{figure}[H]
+                            \centering
+                            \includegraphics[width=0.6\textwidth]{../imagens/organizador_gere_evento.png}
+                            \caption{Relacionamento \textit{gere} entre Organizador e Evento}
+                            \label{fig:gere}
+                        \end{figure}
+                    \end{minipage}
+
+                        O relacionamento gere traduz a responsabilidade que os organizadores têm sobre os eventos do sistema. Um organizador pode 
+                        ser responsável por gerir um ou vários eventos, e um evento pode ser gerido por um ou vários organizadores em simultâneo. 
+                        A participação é total em ambos os lados: todo o organizador tem de gerir pelo menos um evento, e todo o evento tem de ter 
+                        pelo menos um organizador responsável. Por ser um relacionamento N:M com estas características, a sua implementação no modelo 
+                        lógico exigirá a criação de uma tabela associativa.
+                    \vspace{0.4cm}
+                    
+                    \noindent\begin{minipage}{\textwidth}
+                    \noindent\textbf{R5 — tem (Evento — Sessão)}\mbox{}\\[0.2cm]
+                        \begin{figure}[H]
+                            \centering
+                            \includegraphics[width=0.3\textwidth]{../imagens/rel_evento_tem_sessao.png}
+                            \caption{Relacionamento \textit{tem} entre Evento e Sessão}
+                            \label{fig:tem}
+                        \end{figure}
+                    \end{minipage}
+
+                        O relacionamento \textit{tem} expressa a composição de um evento em sessões.
+                        Um evento é constituído por uma ou várias sessões, e cada sessão pertence
+                        obrigatoriamente a um único evento --- conforme expresso em RD4, que define
+                        sessões como ``associadas a um evento''. A participação é total em ambos os
+                        lados: um evento tem obrigatoriamente pelo menos uma sessão, e uma sessão
+                        existe sempre no âmbito de exatamente um evento. Por se tratar de um
+                        relacionamento 1:N, a sua implementação no modelo lógico é feita através
+                        de uma chave estrangeira \texttt{id\_evento} na tabela \textit{Sessao},
+                        sem necessidade de tabela associativa.
+                    \vspace{0.4cm}
+                    
+                    \noindent\begin{minipage}{\textwidth}
+                    \noindent\textbf{R6 — apresentada (Sessão — Orador)}\mbox{}\\[0.2cm]
+                        \begin{figure}[H]
+                            \centering
+                            \includegraphics[width=0.6\textwidth]{../imagens/rel_sessao_apr_orador.png}
+                            \caption{Relacionamento \textit{apresentada} entre Sessão e Orador}
+                            \label{fig:apresentada}
+                        \end{figure}
+                    \end{minipage}
+
+                        O relacionamento apresentada liga as sessões aos oradores que nelas intervêm. Uma sessão é apresentada por um ou vários oradores, 
+                        e um orador pode participar em uma ou várias sessões, refletindo a realidade de eventos onde os mesmos especialistas podem ser 
+                        convidados a intervir em múltiplas ocasiões. A participação é total em ambos os lados: não existem sessões sem orador(es) atribuído(s), 
+                        nem oradores registados no sistema que não estejam associados a pelo menos uma sessão. À semelhança dos relacionamentos anteriores de 
+                        tipo N:M, a sua tradução para o modelo lógico implicará a criação de uma tabela associativa.
+                    \vspace{0.4cm}
+                
+                \newpage
+                \subsection{Identificação e Caracterização dos Atributos das Entidades e dos Relacionamentos}
+
+                    Nas subsecções seguintes caracterizam-se detalhadamente os atributos de cada uma das sete entidades do sistema. Quanto aos relacionamentos, os dois relacionamentos N:M identificados — \textit{Gere} (Organizador–Evento) e \textit{Apresentada} (Sessão–Orador) — não possuem atributos próprios para além das chaves estrangeiras que compõem as suas chaves primárias compostas, pelo que não é necessária uma caracterização adicional de atributos de relacionamento.
+
+                    \vspace{0.4cm}
+                    \noindent\begin{minipage}{\textwidth}
+                    \subsubsection{Entidade: Participante}\mbox{}\\
+
+                    A entidade \textit{Participante} é caracterizada pelos dados pessoais e de contacto de cada 
+                    pessoa registada no sistema. O atributo \texttt{id\_participante} constitui a chave primária da 
+                    entidade, sendo um identificador único gerado internamente pelo sistema que permite 
+                    distinguir inequivocamente cada participante. O atributo \texttt{nome} regista o nome completo 
+                    do participante, sendo de preenchimento obrigatório. O atributo \texttt{e-mail} armazena o 
+                    endereço de correio eletrónico do participante, devendo ser único no sistema dado que serve 
+                    também como meio de identificação e contacto. O atributo \texttt{telemovel} guarda o número
+                    de contacto telefónico, sendo de preenchimento obrigatório (RD7). Por fim, o atributo 
+                    \texttt{organização/instituição} indica a entidade à qual o participante está afiliado, sendo 
+                    igualmente opcional, pois nem todos os participantes representam necessariamente uma organização.
+
+                    \begin{table}[H]
+                    \centering
+                    \renewcommand{\arraystretch}{1.5}
+                    \resizebox{\textwidth}{!}{
+                    \begin{tabular}{|l|p{0.35\textwidth}|l|c|l|c|}
+                    \hline
+                    \textbf{Atributo} & \textbf{Descrição} & \textbf{Domínio} & \textbf{Nulo} & \textbf{Exemplo} & \textbf{Req} \\ \hline
+                    \texttt{id\_participante}        & Identificador sequencial & \texttt{INT} & N & 1 & --- \\ \hline
+                    \texttt{nome}                    & Nome completo do participante & \texttt{VARCHAR(100)} & N & Tiago Santos & RD1 \\ \hline
+                    \texttt{e-mail}                  & Endereço eletrónico & \texttt{VARCHAR(100)} & N & tiago@email.com & RD1 \\ \hline
+                    \texttt{telemovel}               & Número de telemóvel & \texttt{VARCHAR(15)} & N & 912345678 & RD7 \\ \hline
+                    \texttt{organização}             & Instituição que representa & \texttt{VARCHAR(100)} & S & UMinho & RD1 \\ \hline
+                    \end{tabular}
+                    }
+                    \vspace{0.2cm}
+                    \caption{Atributos da entidade Participante}
+                    \label{tab:participante}
+                    \end{table}
+                    \vspace{0.1cm}
+                    \noindent\textbf{Restrições:}\\
+                    \indent $\triangleright$ \texttt{id\_participante} PRIMARY KEY\\
+                    \indent $\triangleright$ \texttt{e-mail} UNIQUE
+                    \end{minipage}
+                    \vspace{0.4cm}
+
+                    % ─────────────────────────────────────────
+                    \noindent\begin{minipage}{\textwidth}
+                    \subsubsection{Entidade: Inscrição}\mbox{}\\
+
+                    A entidade \textit{Inscrição} regista os dados relativos ao ato de inscrição de um participante
+                    num evento. O atributo \texttt{id\_inscrição} é a chave primária, identificando de forma única
+                    cada registo de inscrição no sistema. O atributo \texttt{data\_inscrição} armazena a data em
+                    que a inscrição foi efetuada, sendo obrigatório para fins de controlo e rastreabilidade.
+                    O atributo \texttt{estado} indica a situação atual da inscrição (por exemplo: pendente,
+                    confirmada ou cancelada), sendo fundamental para a gestão do processo.
+
+                    \begin{table}[H]
+                    \centering
+                    \renewcommand{\arraystretch}{1.5}
+                    \resizebox{\textwidth}{!}{
+                    \begin{tabular}{|l|p{0.35\textwidth}|l|c|l|c|}
+                    \hline
+                    \textbf{Atributo} & \textbf{Descrição} & \textbf{Domínio} & \textbf{Nulo} & \textbf{Exemplo} & \textbf{Req} \\ \hline
+                    \texttt{id\_inscrição}    & Identificador sequencial & \texttt{INT} & N & 100 & --- \\ \hline
+                    \texttt{data\_inscrição}  & Data do registo & \texttt{DATETIME} & N & 2026-05-10 10:00 & RD8 \\ \hline
+                    \texttt{estado}           & Situação atual & \texttt{VARCHAR(15)} & N & confirmada & RC1 \\ \hline
+                    \end{tabular}
+                    }
+                    \vspace{0.2cm}
+                    \caption{Atributos da entidade Inscrição}
+                    \label{tab:inscricao}
+                    \end{table}
+                    \vspace{0.1cm}
+                    \noindent\textbf{Restrições:}\\
+                    \indent $\triangleright$ \texttt{id\_inscrição} PRIMARY KEY\\
+                    \indent $\triangleright$ \texttt{estado} IN \{'pendente', 'confirmada', 'cancelada'\}
+                    \end{minipage}
+                    \vspace{0.4cm}
+
+                    % ─────────────────────────────────────────
+                    \noindent\begin{minipage}{\textwidth}
+                    \subsubsection{Entidade: Pagamento}\mbox{}\\
+
+                    A entidade \textit{Pagamento} armazena toda a informação relativa ao pagamento associado a 
+                    uma inscrição. O atributo \texttt{id\_pagamento} é a chave primária que identifica univocamente 
+                    cada registo de pagamento. O atributo \texttt{estado} indica se o pagamento foi concluído, 
+                    está pendente ou foi rejeitado. O atributo \texttt{metodo} especifica a forma de pagamento 
+                    utilizada (por exemplo: cartão de crédito, transferência bancária ou MB Way). O atributo 
+                    \texttt{data\_pagamento} regista a data em que o pagamento foi processado. O atributo 
+                    \texttt{valor} indica o montante pago.
+
+                    \begin{table}[H]
+                    \centering
+                    \renewcommand{\arraystretch}{1.5}
+                    \resizebox{\textwidth}{!}{
+                    \begin{tabular}{|l|p{0.35\textwidth}|l|c|l|c|}
+                    \hline
+                    \textbf{Atributo} & \textbf{Descrição} & \textbf{Domínio} & \textbf{Nulo} & \textbf{Exemplo} & \textbf{Req} \\ \hline
+                    \texttt{id\_pagamento}   & Identificador sequencial & \texttt{INT} & N & 200 & --- \\ \hline
+                    \texttt{estado}          & Ponto de situação & \texttt{VARCHAR(15)} & N & pago & RD9 \\ \hline
+                    \texttt{metodo}          & Forma de pagamento & \texttt{VARCHAR(20)} & N & MBWay & RD9 \\ \hline
+                    \texttt{data\_pagamento} & Data de processamento & \texttt{DATETIME} & N & 2026-05-10 10:05 & RD9 \\ \hline
+                    \texttt{valor}           & Montante em euros & \texttt{DECIMAL(8,2)} & N & 25.50 & RD9 \\ \hline
+                    \end{tabular}
+                    }
+                    \vspace{0.2cm}
+                    \caption{Atributos da entidade Pagamento}
+                    \label{tab:pagamento}
+                    \end{table}
+                    \vspace{0.1cm}
+                    \noindent\textbf{Restrições:}\\
+                    \indent $\triangleright$ \texttt{id\_pagamento} PRIMARY KEY\\
+                    \indent $\triangleright$ \texttt{estado} IN \{'pago', 'pendente', 'rejeitado'\}\\
+                    \indent $\triangleright$ \texttt{metodo} IN \{'cartão', 'transferência', 'MBWay'\}
+                    \end{minipage}
+                    \vspace{0.4cm}
+
+                    % ─────────────────────────────────────────
+                    \noindent\begin{minipage}{\textwidth}
+                    \subsubsection{Entidade: Evento}\mbox{}\\
+
+                    A entidade \textit{Evento} é a entidade central do modelo, agregando a informação descritiva 
+                    de cada evento gerido pelo sistema. O atributo \texttt{id\_evento} é a chave primária. 
+                    O atributo \texttt{Nome} identifica o evento de forma textual. O atributo \texttt{Tipo} 
+                    classifica o evento segundo a sua natureza (conferências, workshops, eventos corporativos, seminários), para garantir a integridade dos dados ao restringir os valores permitidos e prevenir inconsistências que poderiam afetar a análise estatística e a geração de relatórios precisos.
+                    O atributo \texttt{numero\_edicao} identifica a edição do evento (por exemplo: 1.ª, 2.ª edição).
+                    Os atributos \texttt{data\_inicio} e \texttt{data\_fim} delimitam o período de realização 
+                    do evento. O atributo \texttt{localização} indica o local onde o evento decorre. O atributo 
+                    \texttt{descrição} permite registar uma apresentação mais detalhada do evento. Por último, 
+                    o atributo \texttt{capacidade} define o número máximo de participantes admitidos, sendo 
+                    relevante para o controlo das inscrições.
+
+                    \begin{table}[H]
+                    \centering
+                    \renewcommand{\arraystretch}{1.5}
+                    \resizebox{\textwidth}{!}{
+                    \begin{tabular}{|l|p{0.35\textwidth}|l|c|l|c|}
+                    \hline
+                    \textbf{Atributo} & \textbf{Descrição} & \textbf{Domínio} & \textbf{Nulo} & \textbf{Exemplo} & \textbf{Req} \\ \hline
+                    \texttt{id\_evento}   & Identificador sequencial & \texttt{INT} & N & 5 & --- \\ \hline
+                    \texttt{Nome}         & Nome do evento & \texttt{VARCHAR(150)} & N & FestivaliUM & RD1 \\ \hline
+                    \texttt{Tipo}         & Categoria do evento & \texttt{VARCHAR(50)} & N & Conferência & RD1 \\ \hline
+                    \texttt{numero\_edicao} & Número de edição & \texttt{INT} & N & 3 & RD1 \\ \hline
+                    \texttt{data\_inicio} & Data de início & \texttt{DATE} & N & 2026-06-01 & RD1 \\ \hline
+                    \texttt{data\_fim}    & Data de término & \texttt{DATE} & N & 2026-06-05 & RD1 \\ \hline
+                    \texttt{localização}  & Sede principal & \texttt{VARCHAR(150)} & N & Braga & RD1 \\ \hline
+                    \texttt{descrição}    & Detalhes do evento & \texttt{TEXT} & S & O maior evento... & RD1 \\ \hline
+                    \texttt{capacidade}   & Lotação máxima & \texttt{INT} & N & 500 & RD1 \\ \hline
+                    \end{tabular}
+                    }
+                    \vspace{0.2cm}
+                    \caption{Atributos da entidade Evento}
+                    \label{tab:evento}
+                    \end{table}
+                    \vspace{0.1cm}
+                    \noindent\textbf{Restrições:}\\
+                    \indent $\triangleright$ \texttt{id\_evento} PRIMARY KEY\\
+                    \indent $\triangleright$ \texttt{data\_inicio} $\le$ \texttt{data\_fim}
+                    \end{minipage}
+                    \vspace{0.4cm}
+
+                    % ─────────────────────────────────────────
+                    \noindent\begin{minipage}{\textwidth}
+                    \subsubsection{Entidade: Organizador}\mbox{}\\
+
+                    A entidade \textit{Organizador} representa as pessoas responsáveis pela gestão dos eventos. 
+                    O atributo \texttt{id\_organizador} é a chave primária e identificador único de cada 
+                    organizador no sistema. O atributo \texttt{nome} regista o nome completo do organizador. 
+                    O atributo \texttt{e-mail} armazena o endereço de correio eletrónico, sendo um meio 
+                    privilegiado de contacto e devendo ser único. O atributo \texttt{telefone} guarda o número 
+                    de contacto telefónico do organizador, de preenchimento opcional.
+
+                    \begin{table}[H]
+                    \centering
+                    \renewcommand{\arraystretch}{1.5}
+                    \resizebox{\textwidth}{!}{
+                    \begin{tabular}{|l|p{0.35\textwidth}|l|c|l|c|}
+                    \hline
+                    \textbf{Atributo} & \textbf{Descrição} & \textbf{Domínio} & \textbf{Nulo} & \textbf{Exemplo} & \textbf{Req} \\ \hline
+                    \texttt{id\_organizador} & Identificador sequencial & \texttt{INT} & N & 10 & --- \\ \hline
+                    \texttt{nome}            & Nome do responsável & \texttt{VARCHAR(100)} & N & Maria Silva & RD2 \\ \hline
+                    \texttt{e-mail}          & Endereço eletrónico & \texttt{VARCHAR(100)} & N & maria@org.pt & RD2 \\ \hline
+                    \texttt{telefone}        & Número de contacto & \texttt{VARCHAR(15)} & S & 919876543 & RD2 \\ \hline
+                    \end{tabular}
+                    }
+                    \vspace{0.2cm}
+                    \caption{Atributos da entidade Organizador}
+                    \label{tab:organizador}
+                    \end{table}
+                    \vspace{0.1cm}
+                    \noindent\textbf{Restrições:}\\
+                    \indent $\triangleright$ \texttt{id\_organizador} PRIMARY KEY\\
+                    \indent $\triangleright$ \texttt{e-mail} UNIQUE
+                    \end{minipage}
+                    \vspace{0.4cm}
+
+                    % ─────────────────────────────────────────
+                    \noindent\begin{minipage}{\textwidth}
+                    \subsubsection{Entidade: Sessão}\mbox{}\\
+
+                    A entidade \textit{Sessão} representa cada sessão individual que compõe um evento. 
+                    O atributo \texttt{id\_sessao} é a chave primária. O atributo \texttt{Tema} descreve o 
+                    tópico ou assunto abordado na sessão. O atributo \texttt{data} indica o dia em que a 
+                    sessão decorre. Os atributos \texttt{hora\_inicio} e \texttt{hora\_fim} delimitam o 
+                    intervalo temporal da sessão dentro do dia. Por fim, o atributo \texttt{sala} identifica 
+                    o espaço físico onde a sessão tem lugar, sendo relevante para a gestão logística do evento.
+
+                    \begin{table}[H]
+                    \centering
+                    \renewcommand{\arraystretch}{1.5}
+                    \resizebox{\textwidth}{!}{
+                    \begin{tabular}{|l|p{0.35\textwidth}|l|c|l|c|}
+                    \hline
+                    \textbf{Atributo} & \textbf{Descrição} & \textbf{Domínio} & \textbf{Nulo} & \textbf{Exemplo} & \textbf{Req} \\ \hline
+                    \texttt{id\_sessao}   & Identificador sequencial & \texttt{INT} & N & 50 & --- \\ \hline
+                    \texttt{Tema}         & Tópico a abordar & \texttt{VARCHAR(150)} & N & IA no Futuro & RD4 \\ \hline
+                    \texttt{data}         & Data de realização & \texttt{DATE} & N & 2026-06-02 & RD4 \\ \hline
+                    \texttt{hora\_inicio} & Início da sessão & \texttt{TIME} & N & 14:00 & RD4 \\ \hline
+                    \texttt{hora\_fim}    & Fim da sessão & \texttt{TIME} & N & 16:00 & RD4 \\ \hline
+                    \texttt{sala}         & Espaço físico alocado & \texttt{VARCHAR(50)} & N & Auditório B1 & RD4 \\ \hline
+                    \end{tabular}
+                    }
+                    \vspace{0.2cm}
+                    \caption{Atributos da entidade Sessão}
+                    \label{tab:sessao}
+                    \end{table}
+                    \vspace{0.1cm}
+                    \noindent\textbf{Restrições:}\\
+                    \indent $\triangleright$ \texttt{id\_sessao} PRIMARY KEY
+                    \end{minipage}
+                    \vspace{0.4cm}
+
+                    % ─────────────────────────────────────────
+                    \noindent\begin{minipage}{\textwidth}
+                    \subsubsection{Entidade: Orador}\mbox{}\\
+
+                    A entidade \textit{Orador} regista os dados dos especialistas que apresentam as sessões. 
+                    O atributo \texttt{id\_orador} é a chave primária, identificando univocamente cada orador 
+                    no sistema. O atributo \texttt{nome} armazena o nome completo do orador. O atributo 
+                    \texttt{e-mail} guarda o contacto eletrónico, sendo também potencialmente único. 
+                    O atributo \texttt{especialidade} descreve a área de conhecimento ou domínio de atuação 
+                    do orador, sendo relevante para a organização e divulgação do evento.
+
+                    \begin{table}[H]
+                    \centering
+                    \renewcommand{\arraystretch}{1.5}
+                    \resizebox{\textwidth}{!}{
+                    \begin{tabular}{|l|p{0.35\textwidth}|l|c|l|c|}
+                    \hline
+                    \textbf{Atributo} & \textbf{Descrição} & \textbf{Domínio} & \textbf{Nulo} & \textbf{Exemplo} & \textbf{Req} \\ \hline
+                    \texttt{id\_orador}    & Identificador sequencial & \texttt{INT} & N & 20 & --- \\ \hline
+                    \texttt{nome}          & Nome completo & \texttt{VARCHAR(100)} & N & João Oliveira & RD5 \\ \hline
+                    \texttt{e-mail}        & Endereço eletrónico & \texttt{VARCHAR(100)} & N & joao@email.pt & RD5 \\ \hline
+                    \texttt{especialidade} & Área de atuação & \texttt{VARCHAR(100)} & N & Cibersegurança & RD5 \\ \hline
+                    \end{tabular}
+                    }
+                    \vspace{0.2cm}
+                    \caption{Atributos da entidade Orador}
+                    \label{tab:orador}
+                    \end{table}
+                    \vspace{0.1cm}
+                    \noindent\textbf{Restrições:}\\
+                    \indent $\triangleright$ \texttt{id\_orador} PRIMARY KEY\\
+                    \indent $\triangleright$ \texttt{e-mail} UNIQUE
+                    \end{minipage}
+                    \vspace{0.4cm}
+
+                    Os identificadores utilizam \texttt{INT} com \texttt{AUTO\_INCREMENT}, garantindo unicidade automática. Para texto com limite previsível empregou-se \texttt{VARCHAR} com dimensão ajustada ao contexto (15 para telefones, 100 para nomes e e-mails, 150 para temas e nomes de evento). Para descrições sem limite fixo usou-se \texttt{TEXT}. Datas são representadas com \texttt{DATE} e horários de sessão com \texttt{TIME}. O valor do pagamento usa \texttt{DECIMAL(8,2)}, assegurando precisão monetária. Para atributos com conjunto fixo de valores --- como \texttt{tipo} do Evento, \texttt{estado} da Inscrição e \texttt{metodo} do Pagamento --- aplicou-se \texttt{VARCHAR} com restrição \texttt{CHECK}, impedindo a inserção de valores inválidos ao nível da base de dados.
+
+                \subsection{Apresentação e Explicação do Diagrama ER Produzido}
+                    \begin{figure}[H]
+                        \centering
+                        \makebox[\textwidth][c]{\includegraphics[width=1.25\textwidth]{../imagens/mod_conceptual.png}}
+                        \caption{Diagrama Entidade-Relacionamento do sistema EvenSync}
+                        \label{fig:diagrama_er}
+                    \end{figure}
+
+
+                    O diagrama Entidade-Relacionamento (ER) produzido pelo grupo encontra-se representado 
+                    na Figura~\ref{fig:diagrama_er} e materializa visualmente a totalidade das entidades, 
+                    atributos e relacionamentos identificados e caracterizados nas secções anteriores. 
+                    O diagrama foi construído recorrendo à notação de Chen, onde as entidades são representadas 
+                    por retângulos, os relacionamentos por losangos, e os atributos por elipses — sendo os 
+                    atributos chave primária distinguidos por uma elipse preenchida.
+
+                    O modelo é composto por sete entidades: \textit{Participante}, \textit{Inscrição}, 
+                    \textit{Pagamento}, \textit{Evento}, \textit{Organizador}, \textit{Sessão} e 
+                    \textit{Orador}, interligadas através de seis relacionamentos que asseguram a integridade 
+                    e coerência do sistema.
+
+                    A entidade central do modelo é \textit{Evento}, que estabelece ligações diretas com 
+                    quatro outras entidades. Por um lado, associa-se à entidade \textit{Inscrição} através 
+                    do relacionamento \textit{pertence}, que regista a adesão de participantes ao evento. 
+                    Por outro, relaciona-se com \textit{Organizador} através de \textit{gere}, refletindo 
+                    a responsabilidade de gestão do evento, e com \textit{Sessão} através de \textit{tem}, 
+                    representando a decomposição do evento nas suas atividades individuais.
+
+                    A entidade \textit{Participante} liga-se à entidade \textit{Inscrição} pelo relacionamento 
+                    \textit{realiza}, formalizando o ato de um participante se inscrever num evento. A entidade 
+                    \textit{Inscrição} estabelece ainda uma ligação obrigatória e exclusiva com a entidade 
+                    \textit{Pagamento} através do relacionamento \textit{precisa}, refletindo a regra de negócio 
+                    de que toda a inscrição requer um pagamento associado. Por fim, a entidade \textit{Sessão} 
+                    associa-se à entidade \textit{Orador} pelo relacionamento \textit{apresentada}, indicando 
+                    quais os oradores responsáveis por cada sessão.
+
+
+        \section{Modelação Lógica}
+
+                \subsection{Construção e Validação do Modelo de Dados Lógico}
+
+                A modelação lógica tem como objetivo traduzir o modelo conceptual para um
+                modelo relacional, mantendo a coerência com os Requisitos de Descrição (RD),
+                Controlo (RC) e Manipulação (RM) definidos no Capítulo~2.
+
+                \subsubsection{Abordagem de Construção do Modelo Lógico}\mbox{}\\
+
+                O modelo de dados lógico foi construído a partir do Diagrama Entidade-Relacionamento
+                desenvolvido na fase de modelação conceptual (Secção~3.5). A conversão seguiu as
+                regras clássicas de transformação do modelo ER para o modelo lógico relacional.
+                Em termos gerais, foram adotados os seguintes princípios:
+
+                \begin{itemize}
+                    \item Cada entidade do modelo conceptual foi convertida numa tabela, preservando
+                    os seus atributos e identificador único;
+                    \item Os identificadores das entidades passaram a corresponder a chaves primárias
+                    (\textit{Primary Keys});
+                    \item Os relacionamentos do tipo 1:N foram implementados através da introdução de
+                    chaves estrangeiras (\textit{Foreign Keys}) na tabela do lado N;
+                    \item Os relacionamentos do tipo 1:1 foram implementados através da introdução de
+                    uma chave estrangeira com restrição \texttt{UNIQUE} no lado de participação total;
+                    \item Os relacionamentos do tipo N:M deram origem a tabelas associativas, cuja
+                    chave primária composta é formada pelas chaves primárias das entidades participantes;
+                    \item As regras de negócio foram materializadas através de restrições de
+                    integridade (\texttt{UNIQUE}, \texttt{CHECK}, \texttt{NOT NULL}).
+                \end{itemize}
+
+                \noindent A construção do modelo lógico foi realizada manualmente pela equipa, com
+                apoio da ferramenta MySQL Workbench para validação da coerência estrutural do
+                esquema (Figura~\ref{fig:modelo_logico}).
+
+                \subsubsection{Estrutura Geral do Modelo Lógico}\mbox{}\\
+
+                Como resultado do processo descrito, obteve-se um modelo lógico constituído por
+                \textbf{nove tabelas}: sete correspondentes às entidades identificadas no modelo
+                conceptual e duas tabelas associativas resultantes dos relacionamentos N:M.
+
+                \noindent\textbf{Tabelas de entidades:}
+                \begin{itemize}
+                    \item \textbf{Participante} --- utilizadores registados na plataforma
+                    \item \textbf{Evento} --- eventos a gerir no sistema
+                    \item \textbf{Organizador} --- responsáveis pela gestão dos eventos
+                    \item \textbf{Sessao} --- atividades individuais que compõem um evento
+                    \item \textbf{Orador} --- especialistas que apresentam sessões
+                    \item \textbf{Inscricao} --- registos de participação em eventos
+                    \item \textbf{Pagamento} --- transações financeiras associadas a inscrições
+                \end{itemize}
+
+                \noindent\textbf{Tabelas associativas:}
+                \begin{itemize}
+                    \item \textbf{Gere} --- materializa o relacionamento N:M entre Organizador e Evento
+                    \item \textbf{Apresentada} --- materializa o relacionamento N:M entre Sessao e Orador
+                \end{itemize}
+
+                \subsubsection{Validação do Modelo de Dados Lógico}\mbox{}\\
+
+                A validação do modelo lógico foi realizada com base em três critérios principais:
+
+                \begin{itemize}
+                    \item \textbf{Coerência com o modelo conceptual:} confirmou-se que todas as
+                    entidades, relacionamentos e regras definidas no diagrama ER estão corretamente
+                    representadas no esquema relacional, nomeadamente as cardinalidades e as
+                    participações totais/parciais;
+
+                    \item \textbf{Cobertura dos requisitos:} verificou-se que o modelo lógico suporta
+                    todos os Requisitos de Descrição (RD1--RD9) e de Controlo (RC1--RC6),
+                    nomeadamente o registo de eventos, sessões, oradores, participantes, inscrições
+                    e pagamentos, bem como as regras de unicidade e integridade referencial;
+
+                    \item \textbf{Suporte às interrogações do utilizador (RMs):} analisou-se se o
+                    esquema relacional permite formular todas as interrogações definidas na Secção~2.2
+                    (RM1--RM10), sem necessidade de informação adicional ou redundante.
+                \end{itemize}
+
+                \noindent O resultado desta validação indica que o modelo de dados lógico é
+                consistente, completo e adequado aos objetivos do sistema EvenSync,
+                encontrando-se preparado para as fases seguintes.
+
+                % ─────────────────────────────────────────────────────────────────────────
+                \subsection{Apresentação e Explicação do Modelo Lógico Produzido}
+
+                Para a construção do esquema lógico, a equipa iniciou o processo de derivação de
+                relações a partir do diagrama conceptual. Os atributos simples de cada entidade foram
+                mapeados diretamente para atributos das respetivas relações. Procedeu-se de seguida ao
+                mapeamento dos relacionamentos: conforme a cardinalidade de cada um, foi adicionado um
+                atributo de chave estrangeira na tabela do lado N (relacionamentos 1:N e 1:1) ou criada
+                uma nova tabela associativa (relacionamentos N:M).
+
+                \vspace{0.3cm}
+                O diagrama do modelo lógico produzido encontra-se representado na
+                Figura~\ref{fig:modelo_logico}. Nas subsecções seguintes descreve-se individualmente o
+                processo de criação de cada relação.
+
+                \begin{figure}[H]
+                    \centering
+                    \makebox[\textwidth][c]{\includegraphics[width=1.1\textwidth]{../imagens/modLgico.png}}
+                    \caption{Diagrama do Modelo Lógico do sistema EvenSync (gerado com MySQL Workbench)}
+                    \label{fig:modelo_logico}
+                \end{figure}
+
+                % ── Participante ──────────────────────────────────────────────────────────
+                \noindent\begin{minipage}{\textwidth}
+                \subsubsection{Relação: Participante}\mbox{}\\
+
+                A relação \textit{Participante} deriva diretamente da entidade homónima do modelo
+                conceptual (RD7). Os seus atributos simples foram mapeados para colunas da tabela.
+                Foram identificadas duas chaves candidatas: \texttt{id\_participante} e
+                \texttt{email} --- ambas identificam univocamente um participante. Optou-se por
+                \texttt{id\_participante} como chave primária por ser controlada internamente pelo
+                sistema. O atributo \texttt{email} mantém a restrição \texttt{UNIQUE} (RC3).
+
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.4}
+                \begin{tabular}{|l|l|c|c|}
+                \hline
+                \textbf{Atributo} & \textbf{Domínio} & \textbf{Nulo} & \textbf{Chave Estrangeira} \\ \hline
+                id\_participante & INT              & N & N \\ \hline
+                nome             & VARCHAR(100)     & N & N \\ \hline
+                email            & VARCHAR(100)     & N & N \\ \hline
+                telemovel        & VARCHAR(15)      & N & N \\ \hline
+                organizacao      & VARCHAR(100)     & S & N \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Dicionário de dados da relação Participante}
+                \label{tab:dic_participante}
+                \end{table}
+                \end{minipage}
+
+                % ── Evento ───────────────────────────────────────────────────────────────
+                \vspace{0.3cm}
+                \noindent\begin{minipage}{\textwidth}
+                \subsubsection{Relação: Evento}\mbox{}\\
+
+                A relação \textit{Evento} é a tabela central do sistema, derivando da entidade
+                homónima (RD1). Agrega toda a informação descritiva de cada evento. A chave
+                primária \texttt{id\_evento} é gerada automaticamente pelo sistema. A restrição
+                \texttt{CHECK(data\_inicio <= data\_fim)} garante a coerência temporal do evento.
+                O atributo \texttt{numero\_edicao} regista a edição do evento, sendo de preenchimento obrigatório.
+
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.4}
+                \begin{tabular}{|l|l|c|c|}
+                \hline
+                \textbf{Atributo} & \textbf{Domínio} & \textbf{Nulo} & \textbf{Chave Estrangeira} \\ \hline
+                id\_evento   & INT          & N & N \\ \hline
+                nome         & VARCHAR(150) & N & N \\ \hline
+                tipo         & VARCHAR(50)  & N & N \\ \hline
+                numero\_edicao & INT          & N & N \\ \hline
+                data\_inicio & DATE         & N & N \\ \hline
+                data\_fim    & DATE         & N & N \\ \hline
+                localizacao  & VARCHAR(150) & N & N \\ \hline
+                descricao    & TEXT         & S & N \\ \hline
+                capacidade   & INT          & N & N \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Dicionário de dados da relação Evento}
+                \label{tab:dic_evento}
+                \end{table}
+                \end{minipage}
+
+                % ── Organizador ──────────────────────────────────────────────────────────
+                \vspace{0.3cm}
+                \noindent\begin{minipage}{\textwidth}
+                \subsubsection{Relação: Organizador}\mbox{}\\
+
+                A relação \textit{Organizador} deriva da entidade homónima (RD2). Representa as
+                pessoas responsáveis pela gestão dos eventos. Tal como em \textit{Participante},
+                existem duas chaves candidatas (\texttt{id\_organizador} e \texttt{email}),
+                sendo \texttt{id\_organizador} escolhida como chave primária e \texttt{email}
+                mantido como \texttt{UNIQUE} (RC3).
+
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.4}
+                \begin{tabular}{|l|l|c|c|}
+                \hline
+                \textbf{Atributo} & \textbf{Domínio} & \textbf{Nulo} & \textbf{Chave Estrangeira} \\ \hline
+                id\_organizador & INT          & N & N \\ \hline
+                nome            & VARCHAR(100) & N & N \\ \hline
+                email           & VARCHAR(100) & N & N \\ \hline
+                telefone        & VARCHAR(15)  & N & N \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Dicionário de dados da relação Organizador}
+                \label{tab:dic_organizador}
+                \end{table}
+                \end{minipage}
+
+                % ── Sessao ───────────────────────────────────────────────────────────────
+                \vspace{0.3cm}
+                \noindent\begin{minipage}{\textwidth}
+                \subsubsection{Relação: Sessao}\mbox{}\\
+
+                A relação \textit{Sessao} deriva da entidade homónima (RD4) e representa cada
+                atividade individual que compõe um evento. A chave primária é
+                \texttt{id\_sessao}. O relacionamento 1:N \textit{tem} (R5) é implementado através
+                da chave estrangeira \texttt{id\_evento}, que referencia \textit{Evento} e garante
+                que cada sessão pertence a exatamente um evento. A restrição
+                \texttt{CHECK(hora\_inicio < hora\_fim)} garante a validade do intervalo temporal,
+                necessária para suportar a regra de negócio RC6 (não sobreposição de horários).
+
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.4}
+                \begin{tabular}{|l|l|c|c|}
+                \hline
+                \textbf{Atributo} & \textbf{Domínio} & \textbf{Nulo} & \textbf{Chave Estrangeira} \\ \hline
+                id\_sessao   & INT          & N & N \\ \hline
+                tema         & VARCHAR(150) & N & N \\ \hline
+                data         & DATE         & N & N \\ \hline
+                hora\_inicio & TIME         & N & N \\ \hline
+                hora\_fim    & TIME         & N & N \\ \hline
+                sala         & VARCHAR(50)  & N & N \\ \hline
+                id\_evento   & INT          & N & S \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Dicionário de dados da relação Sessao}
+                \label{tab:dic_sessao}
+                \end{table}
+                \noindent\textbf{Restrições:} \texttt{id\_evento} FK $\rightarrow$ Evento(id\_evento)
+                \end{minipage}
+
+                % ── Orador ───────────────────────────────────────────────────────────────
+                \vspace{0.3cm}
+                \noindent\begin{minipage}{\textwidth}
+                \subsubsection{Relação: Orador}\mbox{}\\
+
+                A relação \textit{Orador} deriva da entidade homónima (RD5) e regista os
+                especialistas que apresentam sessões. A estrutura é análoga à de
+                \textit{Participante}: \texttt{id\_orador} como chave primária e
+                \texttt{email} com restrição \texttt{UNIQUE} (RC3).
+
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.4}
+                \begin{tabular}{|l|l|c|c|}
+                \hline
+                \textbf{Atributo} & \textbf{Domínio} & \textbf{Nulo} & \textbf{Chave Estrangeira} \\ \hline
+                id\_orador    & INT          & N & N \\ \hline
+                nome          & VARCHAR(100) & N & N \\ \hline
+                email         & VARCHAR(100) & N & N \\ \hline
+                especialidade & VARCHAR(100) & N & N \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Dicionário de dados da relação Orador}
+                \label{tab:dic_orador}
+                \end{table}
+                \end{minipage}
+
+                % ── Inscricao ────────────────────────────────────────────────────────────
+                \vspace{0.3cm}
+                \noindent\begin{minipage}{\textwidth}
+                \subsubsection{Relação: Inscricao}\mbox{}\\
+
+                A relação \textit{Inscricao} deriva da entidade homónima (RD8) e incorpora duas
+                chaves estrangeiras: \texttt{id\_participante} que referencia
+                \textit{Participante} (R1) e \texttt{id\_evento} que referencia \textit{Evento}
+                (R2). A chave candidata composta \texttt{(id\_participante, id\_evento)} é
+                definida como \texttt{UNIQUE}, garantindo que um participante não se inscreve
+                mais do que uma vez no mesmo evento (RC1). O atributo \texttt{estado} regista a
+                situação da inscrição com os valores possíveis: \texttt{'pendente'},
+                \texttt{'confirmada'} ou \texttt{'cancelada'}.
+
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.4}
+                \begin{tabular}{|l|l|c|c|}
+                \hline
+                \textbf{Atributo} & \textbf{Domínio} & \textbf{Nulo} & \textbf{Chave Estrangeira} \\ \hline
+                id\_inscricao    & INT          & N & N \\ \hline
+                data\_inscricao  & DATETIME     & N & N \\ \hline
+                estado           & VARCHAR(15)  & N & N \\ \hline
+                id\_participante & INT          & N & S \\ \hline
+                id\_evento       & INT          & N & S \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Dicionário de dados da relação Inscricao}
+                \label{tab:dic_inscricao}
+                \end{table}
+                \end{minipage}
+
+                % ── Pagamento ────────────────────────────────────────────────────────────
+                \vspace{0.3cm}
+                \noindent\begin{minipage}{\textwidth}
+                \subsubsection{Relação: Pagamento}\mbox{}\\
+
+                A relação \textit{Pagamento} deriva da entidade homónima (RD9) e materializa o
+                relacionamento 1:1 \textit{precisa} entre \textit{Inscricao} e
+                \textit{Pagamento}. Incorpora a chave estrangeira \texttt{id\_inscricao} com
+                restrição \texttt{UNIQUE}, garantindo que cada inscrição tem no máximo um
+                pagamento associado (RC2). Os atributos \texttt{metodo} e \texttt{estado}
+                são limitados a conjuntos fixos de valores através de restrições \texttt{CHECK}.
+
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.4}
+                \begin{tabular}{|l|l|c|c|}
+                \hline
+                \textbf{Atributo} & \textbf{Domínio} & \textbf{Nulo} & \textbf{Chave Estrangeira} \\ \hline
+                id\_pagamento   & INT           & N & N \\ \hline
+                valor           & DECIMAL(8,2)  & N & N \\ \hline
+                data\_pagamento & DATETIME      & N & N \\ \hline
+                metodo          & VARCHAR(20)   & N & N \\ \hline
+                estado          & VARCHAR(15)   & N & N \\ \hline
+                id\_inscricao   & INT           & N & S \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Dicionário de dados da relação Pagamento}
+                \label{tab:dic_pagamento}
+                \end{table}
+                \end{minipage}
+
+                % ── Gere ─────────────────────────────────────────────────────────────────
+                \vspace{0.3cm}
+                \noindent\begin{minipage}{\textwidth}
+                \subsubsection{Relação: Gere}\mbox{}\\
+
+                A relação \textit{Gere} é uma tabela associativa criada para materializar o
+                relacionamento N:M \textit{gere} entre \textit{Organizador} e \textit{Evento}
+                (R4, RD3). A chave primária composta é formada pelos dois atributos, que
+                funcionam também como chaves estrangeiras.
+
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.4}
+                \begin{tabular}{|l|l|c|c|}
+                \hline
+                \textbf{Atributo} & \textbf{Domínio} & \textbf{Nulo} & \textbf{Chave Estrangeira} \\ \hline
+                id\_organizador & INT & N & S \\ \hline
+                id\_evento      & INT & N & S \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Dicionário de dados da relação Gere}
+                \label{tab:dic_gere}
+                \end{table}
+                \end{minipage}
+
+% ── Apresentada ──────────────────────────────────────────────────────────
+                \vspace{0.3cm}
+                \noindent\begin{minipage}{\textwidth}
+                \subsubsection{Relação: Apresentada}\mbox{}\\
+
+                A relação \textit{Apresentada} é uma tabela associativa que materializa o
+                relacionamento N:M \textit{apresentada} entre \textit{Sessao} e \textit{Orador}
+                (R6, RD6), permitindo que uma sessão tenha múltiplos oradores e que um orador
+                apresente em múltiplas sessões.
+
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.4}
+                \begin{tabular}{|l|l|c|c|}
+                \hline
+                \textbf{Atributo} & \textbf{Domínio} & \textbf{Nulo} & \textbf{Chave Estrangeira} \\ \hline
+                id\_sessao & INT & N & S \\ \hline
+                id\_orador & INT & N & S \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Dicionário de dados da relação Apresentada}
+                \label{tab:dic_apresentada}
+                \end{table}
+                \end{minipage}
+
+                % ─────────────────────────────────────────────────────────────────────────
+                \subsection{Normalização de Dados}
+
+                O objetivo desta secção é justificar que o modelo lógico relacional definido
+                --- \textit{Participante}, \textit{Evento}, \textit{Organizador}, \textit{Sessao},
+                \textit{Orador}, \textit{Inscricao}, \textit{Pagamento}, \textit{Gere}
+                e \textit{Apresentada} --- se encontra normalizado, reduzindo a
+                redundância e prevenindo anomalias de inserção, atualização e remoção.
+
+                A normalização foi verificada com base na identificação das dependências
+                funcionais (DFs), das chaves primárias e alternativas, e na análise das formas
+                normais (1FN, 2FN e 3FN) para cada relação do esquema final.
+
+                \subsubsection{Dependências Funcionais e Chaves Identificadas}\mbox{}\\
+
+                A partir do esquema relacional e das restrições definidas (\texttt{PK},
+                \texttt{UNIQUE}, \texttt{FK}), identificam-se as seguintes DFs principais:
+
+                \vspace{0.2cm}
+                \noindent\textbf{Participante} (\underline{id\_participante}, nome, email, telemovel, organizacao)
+                \begin{itemize}
+                    \item \texttt{id\_participante} $\to$ nome, email, telemovel, organizacao
+                    \item \texttt{email} $\to$ id\_participante, nome, telemovel, organizacao \hfill (\textit{chave alternativa --- UNIQUE})
+                \end{itemize}
+
+                \noindent\textbf{Evento} (\underline{id\_evento}, nome, tipo, numero\_edicao, data\_inicio, data\_fim, localizacao, descricao, capacidade)
+                \begin{itemize}
+                    \item \texttt{id\_evento} $\to$ nome, tipo, numero\_edicao, data\_inicio, data\_fim, localizacao, descricao, capacidade
+                \end{itemize}
+
+                \noindent\textbf{Organizador} (\underline{id\_organizador}, nome, email, telefone)
+                \begin{itemize}
+                    \item \texttt{id\_organizador} $\to$ nome, email, telefone
+                    \item \texttt{email} $\to$ id\_organizador, nome, telefone \hfill (\textit{chave alternativa --- UNIQUE})
+                \end{itemize}
+
+                \noindent\textbf{Sessao} (\underline{id\_sessao}, tema, data, hora\_inicio, hora\_fim, sala, id\_evento)
+                \begin{itemize}
+                    \item \texttt{id\_sessao} $\to$ tema, data, hora\_inicio, hora\_fim, sala, id\_evento
+                \end{itemize}
+
+                \noindent\textbf{Orador} (\underline{id\_orador}, nome, email, especialidade)
+                \begin{itemize}
+                    \item \texttt{id\_orador} $\to$ nome, email, especialidade
+                    \item \texttt{email} $\to$ id\_orador, nome, especialidade \hfill (\textit{chave alternativa --- UNIQUE})
+                \end{itemize}
+
+                \noindent\textbf{Inscricao} (\underline{id\_inscricao}, data\_inscricao, estado, id\_participante, id\_evento)
+                \begin{itemize}
+                    \item \texttt{id\_inscricao} $\to$ data\_inscricao, estado, id\_participante, id\_evento
+                    \item \texttt{(id\_participante, id\_evento)} $\to$ id\_inscricao, data\_inscricao, estado \hfill (\textit{chave alternativa --- UNIQUE, RC1})
+                \end{itemize}
+
+                \noindent\textbf{Pagamento} (\underline{id\_pagamento}, valor, data\_pagamento, metodo, estado, id\_inscricao)
+                \begin{itemize}
+                    \item \texttt{id\_pagamento} $\to$ valor, data\_pagamento, metodo, estado, id\_inscricao
+                    \item \texttt{id\_inscricao} $\to$ id\_pagamento, valor, data\_pagamento, metodo, estado \hfill (\textit{chave alternativa --- UNIQUE, RC2})
+                \end{itemize}
+
+                \noindent\textbf{Gere, Apresentada} --- apenas atributos de chave; não existem DFs adicionais.
+
+                \subsubsection{Verificação das Formas Normais}\mbox{}\\
+
+                \noindent\textbf{A) Primeira Forma Normal (1FN)}
+
+                Todas as relações respeitam a 1FN:
+                \begin{itemize}
+                    \item Os atributos são atómicos --- não existem listas nem valores repetidos num mesmo campo;
+                    \item Cada tabela possui uma chave primária bem definida;
+                    \item Os relacionamentos N:M foram decompostos em tabelas associativas (\textit{Gere},
+                    \textit{Apresentada}), eliminando grupos repetitivos.
+                \end{itemize}
+                \noindent Todas as relações estão em \textbf{1FN}. $\checkmark$
+
+                \vspace{0.3cm}
+                \noindent\textbf{B) Segunda Forma Normal (2FN)}
+
+                A 2FN é relevante quando existem chaves compostas e dependências parciais:
+                \begin{itemize}
+                    \item As relações \textit{Participante}, \textit{Evento}, \textit{Organizador},
+                    \textit{Sessao}, \textit{Orador}, \textit{Inscricao} e \textit{Pagamento}
+                    possuem chave primária simples, pelo que estão trivialmente em 2FN;
+                    \item As relações \textit{Gere} e \textit{Apresentada} possuem
+                    chave primária composta, mas não contêm atributos não-chave --- logo não podem
+                    existir dependências parciais.
+                \end{itemize}
+                \noindent Todas as relações estão em \textbf{2FN}. $\checkmark$
+
+                \vspace{0.3cm}
+                \noindent\textbf{C) Terceira Forma Normal (3FN)}
+
+                Em 3FN não podem existir dependências transitivas (chave $\to$ A $\to$ B, onde B é
+                não-chave):
+                \begin{itemize}
+                    \item \textit{Inscricao} não guarda atributos de \textit{Participante} (nome, email)
+                    nem de \textit{Evento} (nome, tipo); guarda apenas as FKs (\texttt{id\_participante},
+                    \texttt{id\_evento}), evitando transitividades e redundância;
+                    \item \textit{Pagamento} guarda apenas a referência à inscrição
+                    (\texttt{id\_inscricao}), não duplicando dados como o nome do participante ou
+                    o nome do evento;
+                    \item Nas restantes relações, todos os atributos não-chave dependem diretamente
+                    da chave primária e não entre si.
+                \end{itemize}
+                \noindent Todas as relações estão em \textbf{3FN}. $\checkmark$
+
+                \subsubsection{Anomalias Evitadas}\mbox{}\\
+
+                A normalização até 3FN elimina as seguintes anomalias do modelo:
+
+                \begin{itemize}
+                    \item \textbf{Inserção:} é possível registar um \textit{Evento} sem inscrições
+                    associadas, e um \textit{Participante} sem ter ainda realizado qualquer inscrição,
+                    sem violar a integridade do sistema;
+
+                    \item \textbf{Atualização:} alterar dados de um \textit{Participante} (por exemplo,
+                    o email ou o nome) não implica atualizar registos em \textit{Inscricao} ou
+                    \textit{Pagamento}, pois esses atributos não são replicados --- apenas a FK
+                    \texttt{id\_participante} está presente;
+
+                    \item \textbf{Remoção:} eliminar um \textit{Evento} não remove os dados do
+                    \textit{Organizador} nem do \textit{Participante}; os registos dependentes
+                    (\textit{Inscricao}, \textit{Pagamento}) são geridos de forma controlada
+                    pelas regras de integridade referencial (\texttt{ON DELETE RESTRICT}).
+                \end{itemize}
+
+                \subsubsection{Conclusão}\mbox{}\\
+
+                O modelo lógico relacional do EvenSync encontra-se normalizado até à 3FN,
+                garantindo integridade, consistência e eficiência nas operações de manipulação
+                de dados. A estrutura está preparada para a fase de implementação física
+                (Capítulo~5).
+
+                % ─────────────────────────────────────────────────────────────────────────
+                \subsection{Validação do Modelo com Interrogações do Utilizador}
+
+                A equipa validou o modelo lógico produzido através da implementação das
+                interrogações definidas pelos Requisitos de Manipulação (RM1--RM10) identificados
+                no Capítulo~2. Para assegurar a correção do raciocínio e testar as interrogações
+                antes da implementação em SQL, foi utilizada a calculadora de álgebra relacional
+                \textbf{RelaX}.
+
+                \vspace{0.3cm}
+                Na notação utilizada: $\sigma$ representa a selecção, $\pi$ a projecção,
+                $\bowtie$ a junção natural e $\mathcal{G}$ a operação de agrupamento com função
+                de agregação. Os parâmetros variáveis são indicados por letras maiúsculas
+                ($X$, $T$, etc.).
+
+                \vspace{0.4cm}
+                \noindent\textbf{RM1 — Consultar todos os eventos, com filtro por tipo $T$:}
+                \[
+                \pi_{\,\texttt{id\_evento},\,\texttt{nome},\,\texttt{tipo},\,\texttt{data\_inicio},\,\texttt{data\_fim},\,\texttt{localizacao}}\!\left(\,\sigma_{\texttt{tipo}\,=\,T}\!\left(\mathit{Evento}\right)\right)
+                \]
+                Para listar todos os eventos, omite-se a selecção $\sigma$, retendo apenas a
+                projecção sobre os atributos desejados.
+
+                \vspace{0.4cm}
+                \noindent\textbf{RM2 — Programa completo do evento $X$ (sessões, oradores, salas e horários):}
+                \[
+                \pi_{\,S.\texttt{tema},\,S.\texttt{sala},\,S.\texttt{data},\,S.\texttt{hora\_inicio},\,S.\texttt{hora\_fim},\,O.\texttt{nome}}\!\left(\,\sigma_{E.\texttt{id\_evento}\,=\,X}\!\left(E \bowtie S \bowtie \mathit{Apresentada} \bowtie O\right)\right)
+                \]
+                onde $E = \mathit{Evento}$, $S = \mathit{Sessao}$, $O = \mathit{Orador}$.
+
+                \vspace{0.4cm}
+                \noindent\textbf{RM3 — Lista de inscritos no evento $X$ com o estado da inscrição:}
+                \[
+                \pi_{\,P.\texttt{nome},\,P.\texttt{email},\,I.\texttt{estado}}\!\left(\,\sigma_{I.\texttt{id\_evento}\,=\,X}\!\left(\mathit{Participante} \bowtie \mathit{Inscricao}\right)\right)
+                \]
+                onde $P = \mathit{Participante}$, $I = \mathit{Inscricao}$.
+
+                \vspace{0.4cm}
+                \noindent\textbf{RM4 — Histórico de inscrições do participante $X$:}
+                \[
+                \pi_{\,E.\texttt{nome},\,I.\texttt{data\_inscricao},\,I.\texttt{estado}}\!\left(\,\sigma_{P.\texttt{id\_participante}\,=\,X}\!\left(P \bowtie I \bowtie E\right)\right)
+                \]
+                onde $P = \mathit{Participante}$, $I = \mathit{Inscricao}$, $E = \mathit{Evento}$.
+
+                \vspace{0.4cm}
+                \noindent\textbf{RM5 — Total de receitas do evento $X$ (pagamentos com estado \texttt{'pago'}):}
+                \[
+                \mathcal{G}_{\,SUM(\texttt{Pg.valor})}\!\left(\,\pi_{\,\texttt{Pg.valor}}\!\left(\,\sigma_{I.\texttt{id\_evento}\,=\,X\;\wedge\;\texttt{Pg.estado}\,=\,\texttt{'pago'}}\!\left(\mathit{Inscricao} \bowtie \mathit{Pagamento}\right)\right)\right)
+                \]
+                onde $I = \mathit{Inscricao}$, $Pg = \mathit{Pagamento}$.
+
+                \vspace{0.4cm}
+                \noindent\textbf{RM6 — Eventos com maior taxa de ocupação (inscrições confirmadas / capacidade):}
+
+                \noindent Definindo a relação auxiliar de contagem de inscrições confirmadas:
+                \[
+                \mathit{Contagem} \leftarrow \rho_{\,(\texttt{id\_evento},\;\texttt{n\_confirmadas})}\!\left(\mathcal{G}_{\,\texttt{id\_evento};\;COUNT(*)}\!\left(\,\sigma_{\texttt{estado}\,=\,\texttt{'confirmada'}}\!\left(\mathit{Inscricao}\right)\right)\right)
+                \]
+                \[
+                \pi_{\,E.\texttt{nome},\;C.\texttt{n\_confirmadas},\;E.\texttt{capacidade}}\!\left(\mathit{Evento} \bowtie_{\texttt{id\_evento}} \mathit{Contagem}\right)
+                \]
+                \noindent Ordenando pelo rácio $\texttt{n\_confirmadas} / \texttt{capacidade}$ de forma decrescente, obtêm-se os eventos com maior taxa de ocupação.
+
+                \vspace{0.4cm}
+                \noindent\textbf{RM7 — Oradores que apresentam sessões do evento $X$:}
+                \[
+                \pi_{\,O.\texttt{nome},\,O.\texttt{especialidade}}\!\left(\,\sigma_{E.\texttt{id\_evento}\,=\,X}\!\left(E \bowtie S \bowtie \mathit{Apresentada} \bowtie O\right)\right)
+                \]
+                onde $E = \mathit{Evento}$, $S = \mathit{Sessao}$, $O = \mathit{Orador}$.
+
+                \vspace{0.4cm}
+                \noindent\textbf{RM8 — Consultar sessões por sala ou intervalo de datas:}
+                \[
+                \pi_{\,S.\texttt{tema},\,S.\texttt{sala},\,S.\texttt{data},\,S.\texttt{hora\_inicio},\,S.\texttt{hora\_fim}}\!\left(\,\sigma_{(S.\texttt{sala}=\,R)\;\vee\;(S.\texttt{data} \ge D_{ini} \wedge S.\texttt{data} \le D_{fim})}\!\left(\mathit{Sessao}\right)\right)
+                \]
+                onde $R$ é a sala e $D_{ini}$/$D_{fim}$ definem o intervalo de datas.
+
+                \vspace{0.4cm}
+                \noindent\textbf{RM9 — Oradores de uma sessão $Y$:}
+                \[
+                \pi_{\,O.\texttt{nome},\,O.\texttt{especialidade}}\!\left(\,\sigma_{S.\texttt{id\_sessao}=\,Y}\!\left(\mathit{Sessao} \bowtie \mathit{Apresentada} \bowtie \mathit{Orador}\right)\right)
+                \]
+                onde $S = \mathit{Sessao}$ e $O = \mathit{Orador}$.
+
+                \vspace{0.4cm}
+                \noindent\textbf{RM10 — Pagamentos pendentes ou rejeitados:}
+                \[
+                \pi_{\,P.\texttt{nome},\,E.\texttt{nome},\,Pg.\texttt{valor},\,Pg.\texttt{estado}}\!\left(\,\sigma_{Pg.\texttt{estado} \in \{\texttt{'pendente'},\,\texttt{'rejeitado'}\}}\!\left(\mathit{Pagamento} \bowtie \mathit{Inscricao} \bowtie \mathit{Participante} \bowtie \mathit{Evento}\right)\right)
+                \]
+                onde $P = \mathit{Participante}$, $Pg = \mathit{Pagamento}$ e $E = \mathit{Evento}$.
+
+                \vspace{0.3cm}
+                A expressibilidade de todos os dez requisitos de manipulação em álgebra
+                relacional, usando exclusivamente as relações e atributos do modelo lógico,
+                confirma que o modelo produzido é \textbf{completo e válido} face ao conjunto
+                de necessidades identificadas pelo utilizador.
+        %PONTO 5
+        \section{Implementação Física}
+
+        A fase de implementação física consistiu na concretização do modelo lógico validado num Sistema de Gestão de Bases de Dados real. O SGBD escolhido foi o \textbf{MySQL 8.x}, devido à sua maturidade, ampla documentação, suporte a restrições de integridade referencial, e compatibilidade com as ferramentas utilizadas ao longo do projeto. O esquema físico foi criado na base de dados denominada \texttt{eventsync}, com codificação \texttt{utf8mb4} e collation \texttt{utf8mb4\_unicode\_ci}, garantindo suporte a caracteres acentuados e especiais.
+
+                \subsection{Apresentação e Explicação da Base de Dados Implementada}
+
+                O modelo físico do EvenSync é composto por \textbf{nove tabelas}, que correspondem diretamente às entidades e relacionamentos N:M identificados nas fases de modelação. A tabela~\ref{tab:tabelas_fisicas} apresenta uma visão geral das tabelas criadas e a sua correspondência com os requisitos de descrição.
+
+                \begin{table}[H]
+                \centering
+                \begin{tabular}{|l|l|c|}
+                \hline
+                \textbf{Tabela} & \textbf{Descrição} & \textbf{RD} \\ \hline
+                \texttt{Participante}  & Dados dos participantes inscritos nos eventos & RD7 \\ \hline
+                \texttt{Evento}        & Informação sobre os eventos organizados & RD1 \\ \hline
+                \texttt{Organizador}   & Dados dos organizadores dos eventos & RD2 \\ \hline
+                \texttt{Sessao}        & Sessões associadas a cada evento & RD4 \\ \hline
+                \texttt{Orador}        & Dados dos oradores convidados & RD5 \\ \hline
+                \texttt{Inscricao}     & Registo das inscrições de participantes em eventos & RD8 \\ \hline
+                \texttt{Pagamento}     & Pagamentos associados a inscrições & RD9 \\ \hline
+                \texttt{Gere}          & Associação N:M entre Organizador e Evento & RD3 \\ \hline
+                \texttt{Apresentada}   & Associação N:M entre Sessao e Orador & RD6 \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Tabelas do modelo físico do EvenSync} \label{tab:tabelas_fisicas}
+                \end{table}
+
+                A integridade dos dados é assegurada por múltiplos mecanismos complementares:
+
+                \begin{itemize}
+                    \item \textbf{Chaves primárias} com \texttt{AUTO\_INCREMENT} em todas as tabelas principais;
+                    \item \textbf{Chaves estrangeiras} com as cláusulas \texttt{ON UPDATE CASCADE} e \texttt{ON DELETE} adequadas a cada relação;
+                    \item \textbf{Restrições UNIQUE} nos campos de email de Participante, Organizador e Orador (RC3), e na associação \texttt{(id\_participante, id\_evento)} de Inscricao (RC1), bem como no \texttt{id\_inscricao} de Pagamento (RC2);
+                    \item \textbf{Restrições CHECK} para validar domínios, nomeadamente o tipo de evento, o estado da inscrição e do pagamento, o método de pagamento, a coerência das datas do evento e dos horários das sessões, e a positividade da capacidade e do valor do pagamento.
+                \end{itemize}
+
+                De entre as decisões de implementação mais relevantes destacam-se: (i) a adição do atributo \texttt{numero\_edicao} à tabela \texttt{Evento}, exigido explicitamente pelo RD1; (ii) a definição de \texttt{sala} como \texttt{NOT NULL} em \texttt{Sessao}, necessária para garantir a aplicação da restrição RC6; e (iii) a eliminação de uma tabela intermédia \texttt{Tem} que havia sido considerada em versões anteriores, substituída pela chave estrangeira \texttt{id\_evento} diretamente na tabela \texttt{Sessao}, dado que a relação entre sessão e evento é 1:N.
+
+                \subsection{Criação de Utilizadores da Base de Dados}
+
+                De acordo com os Requisitos de Controlo RC4 e RC5, o acesso à base de dados deve ser diferenciado consoante o perfil do utilizador. Foram criados três perfis com privilégios distintos:
+
+                \begin{table}[H]
+                \centering
+                \begin{tabular}{|l|l|p{0.45\textwidth}|}
+                \hline
+                \textbf{Utilizador} & \textbf{Perfil} & \textbf{Privilégios} \\ \hline
+                \texttt{admin\_eventsync} & Administrador & Todos os privilégios sobre a base de dados \texttt{eventsync} (CREATE, DROP, INSERT, UPDATE, DELETE, SELECT, EXECUTE) \\ \hline
+                \texttt{org\_eventsync}   & Organizador   & INSERT, UPDATE, DELETE e SELECT sobre todas as tabelas; EXECUTE sobre procedimentos e funções \\ \hline
+                \texttt{readonly\_eventsync} & Participante / Consulta & SELECT sobre todas as tabelas e vistas \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Utilizadores da base de dados EvenSync e respetivos privilégios} \label{tab:utilizadores}
+                \end{table}
+
+                A criação destes utilizadores em MySQL é realizada com os seguintes comandos:
+
+                \begin{verbatim}
+CREATE USER 'admin_eventsync'@'localhost' IDENTIFIED BY 'Admin_2026!';
+GRANT ALL PRIVILEGES ON eventsync.* TO 'admin_eventsync'@'localhost';
+
+CREATE USER 'org_eventsync'@'localhost' IDENTIFIED BY 'Org_2026!';
+GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE
+    ON eventsync.* TO 'org_eventsync'@'localhost';
+
+CREATE USER 'readonly_eventsync'@'localhost' IDENTIFIED BY 'Read_2026!';
+GRANT SELECT ON eventsync.* TO 'readonly_eventsync'@'localhost';
+
+FLUSH PRIVILEGES;
+                \end{verbatim}
+
+                Esta separação de privilégios garante que utilizadores sem perfil de organizador não conseguem alterar dados sensíveis, assegurando os requisitos RC4 e RC5.
+
+                \subsection{Povoamento da Base de Dados}
+
+                A base de dados foi povoada com dados representativos do domínio do EvenSync, com o objetivo de cobrir os diversos cenários de teste necessários para validar os Requisitos de Manipulação (RM1--RM10) e as regras de integridade (RC1--RC6).
+
+                O conjunto de dados de teste inclui:
+
+                \begin{itemize}
+                    \item \textbf{6 Organizadores}, incluindo docentes do Departamento de Informática e o Centro de Computação Gráfica;
+                    \item \textbf{7 Eventos} de tipos variados (conferência, workshop, corporativo, seminário), com diferentes capacidades e durações, para testar os filtros do RM1;
+                    \item \textbf{8 Sessões}, distribuídas por múltiplas salas e datas, cobrindo cenários de sobreposição controlada para validar o RC6;
+                    \item \textbf{8 Oradores} com especialidades distintas, associados a sessões através da tabela \texttt{Apresentada};
+                    \item \textbf{10 Participantes}, provenientes de diferentes organizações (UMinho, empresas externas, participantes individuais);
+                    \item \textbf{14 Inscrições} com estados diversificados (\texttt{confirmada}, \texttt{pendente}, \texttt{cancelada}), para testar RM3, RM4 e RM10;
+                    \item \textbf{14 Pagamentos} com métodos e estados distintos (MBWay, cartão, transferência, numerário; pago, pendente, rejeitado), para testar RM5 e RM10. Todas as inscrições têm um pagamento associado, refletindo a participação total do lado do Pagamento no relacionamento~R3.
+                \end{itemize}
+
+                A diversidade dos dados garante que todos os requisitos de manipulação possuem dados suficientes para produzir resultados não triviais nas respetivas interrogações SQL.
+
+                \subsection{Cálculo do Espaço da Base de Dados (Inicial e Taxa de Crescimento Anual)}
+
+                Para estimar o espaço ocupado pela base de dados EvenSync, foi efetuado um cálculo
+                detalhado do número de bytes por linha em cada tabela, com base nos tipos de dados
+                definidos no modelo físico. De seguida apresentam-se as regras de ocupação dos
+                principais tipos utilizados no MySQL~8:
+
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.3}
+                \begin{tabular}{|l|l|}
+                \hline
+                \textbf{Tipo de dados} & \textbf{Espaço ocupado} \\ \hline
+                \texttt{INT}             & 4 B (fixo) \\ \hline
+                \texttt{DATE}            & 3 B (fixo) \\ \hline
+                \texttt{TIME}            & 3 B (fixo) \\ \hline
+                \texttt{DATETIME}        & 8 B (fixo) \\ \hline
+                \texttt{DECIMAL(8,2)}    & 4 B (parte inteira 6 dígitos = 3B + parte decimal 2 dígitos = 1B) \\ \hline
+                \texttt{VARCHAR(N)}      & até $N + 1$ B (pior caso; 1 B para armazenar o comprimento) \\ \hline
+                \texttt{TEXT}            & $\approx$500 B (estimativa média conservadora) \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Regras de ocupação dos tipos de dados no MySQL~8} \label{tab:tipos_bytes}
+                \end{table}
+
+                Para o tipo \texttt{VARCHAR(N)}, é adotado o pior caso em todas as colunas ($N + 1$ bytes), garantindo que a estimativa seja conservadora e não subestime o espaço necessário.
+
+                \vspace{0.4cm}
+                \noindent\begin{minipage}{\textwidth}
+                \noindent\textbf{Tabela: Participante}\\[0.2cm]
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.3}
+                \begin{tabular}{|l|l|r|}
+                \hline
+                \textbf{Atributo} & \textbf{Tipo} & \textbf{Bytes} \\ \hline
+                \texttt{id\_participante} & \texttt{INT}          & 4 B \\ \hline
+                \texttt{nome}             & \texttt{VARCHAR(100)} & 101 B \\ \hline
+                \texttt{email}            & \texttt{VARCHAR(100)} & 101 B \\ \hline
+                \texttt{telemovel}        & \texttt{VARCHAR(15)}  & 16 B \\ \hline
+                \texttt{organizacao}      & \texttt{VARCHAR(100)} & 101 B \\ \hline
+                \textbf{Total por linha}  & & \textbf{323 B} \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Espaço por linha na tabela Participante} \label{tab:bytes_participante}
+                \end{table}
+                \end{minipage}
+
+                \vspace{0.4cm}
+                \noindent\begin{minipage}{\textwidth}
+                \noindent\textbf{Tabela: Evento}\\[0.2cm]
+
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.3}
+                \begin{tabular}{|l|l|r|}
+                \hline
+                \textbf{Atributo} & \textbf{Tipo} & \textbf{Bytes} \\ \hline
+                \texttt{id\_evento}     & \texttt{INT}          & 4 B \\ \hline
+                \texttt{nome}           & \texttt{VARCHAR(150)} & 151 B \\ \hline
+                \texttt{tipo}           & \texttt{VARCHAR(50)}  & 51 B \\ \hline
+                \texttt{numero\_edicao} & \texttt{INT}          & 4 B \\ \hline
+                \texttt{data\_inicio}   & \texttt{DATE}         & 3 B \\ \hline
+                \texttt{data\_fim}      & \texttt{DATE}         & 3 B \\ \hline
+                \texttt{localizacao}    & \texttt{VARCHAR(150)} & 151 B \\ \hline
+                \texttt{descricao}      & \texttt{TEXT}         & $\approx$500 B \\ \hline
+                \texttt{capacidade}     & \texttt{INT}          & 4 B \\ \hline
+                \textbf{Total por linha} & & \textbf{$\approx$871 B} \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Espaço por linha na tabela Evento} \label{tab:bytes_evento}
+                \end{table}
+                \end{minipage}
+
+                \vspace{0.4cm}
+                \noindent\begin{minipage}{\textwidth}
+                \noindent\textbf{Tabela: Organizador}\\[0.2cm]
+
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.3}
+                \begin{tabular}{|l|l|r|}
+                \hline
+                \textbf{Atributo} & \textbf{Tipo} & \textbf{Bytes} \\ \hline
+                \texttt{id\_organizador} & \texttt{INT}          & 4 B \\ \hline
+                \texttt{nome}            & \texttt{VARCHAR(100)} & 101 B \\ \hline
+                \texttt{email}           & \texttt{VARCHAR(100)} & 101 B \\ \hline
+                \texttt{telefone}        & \texttt{VARCHAR(15)}  & 16 B \\ \hline
+                \textbf{Total por linha} & & \textbf{222 B} \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Espaço por linha na tabela Organizador} \label{tab:bytes_organizador}
+                \end{table}
+                \end{minipage}
+
+                \vspace{0.4cm}
+                \noindent\begin{minipage}{\textwidth}
+                \noindent\textbf{Tabela: Sessao}\\[0.2cm]
+
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.3}
+                \begin{tabular}{|l|l|r|}
+                \hline
+                \textbf{Atributo} & \textbf{Tipo} & \textbf{Bytes} \\ \hline
+                \texttt{id\_sessao}    & \texttt{INT}          & 4 B \\ \hline
+                \texttt{tema}          & \texttt{VARCHAR(150)} & 151 B \\ \hline
+                \texttt{data}          & \texttt{DATE}         & 3 B \\ \hline
+                \texttt{hora\_inicio}  & \texttt{TIME}         & 3 B \\ \hline
+                \texttt{hora\_fim}     & \texttt{TIME}         & 3 B \\ \hline
+                \texttt{sala}          & \texttt{VARCHAR(50)}  & 51 B \\ \hline
+                \texttt{id\_evento}    & \texttt{INT}          & 4 B \\ \hline
+                \textbf{Total por linha} & & \textbf{219 B} \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Espaço por linha na tabela Sessao} \label{tab:bytes_sessao}
+                \end{table}
+                \end{minipage}
+
+                \vspace{0.4cm}
+                \noindent\begin{minipage}{\textwidth}
+                \noindent\textbf{Tabela: Orador}\\[0.2cm]
+
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.3}
+                \begin{tabular}{|l|l|r|}
+                \hline
+                \textbf{Atributo} & \textbf{Tipo} & \textbf{Bytes} \\ \hline
+                \texttt{id\_orador}     & \texttt{INT}          & 4 B \\ \hline
+                \texttt{nome}           & \texttt{VARCHAR(100)} & 101 B \\ \hline
+                \texttt{email}          & \texttt{VARCHAR(100)} & 101 B \\ \hline
+                \texttt{especialidade}  & \texttt{VARCHAR(100)} & 101 B \\ \hline
+                \textbf{Total por linha} & & \textbf{307 B} \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Espaço por linha na tabela Orador} \label{tab:bytes_orador}
+                \end{table}
+                \end{minipage}
+
+                \vspace{0.4cm}
+                \noindent\begin{minipage}{\textwidth}
+                \noindent\textbf{Tabela: Inscricao}\\[0.2cm]
+
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.3}
+                \begin{tabular}{|l|l|r|}
+                \hline
+                \textbf{Atributo} & \textbf{Tipo} & \textbf{Bytes} \\ \hline
+                \texttt{id\_inscricao}    & \texttt{INT}          & 4 B \\ \hline
+                \texttt{data\_inscricao}  & \texttt{DATETIME}     & 8 B \\ \hline
+                \texttt{estado}           & \texttt{VARCHAR(15)}  & 16 B \\ \hline
+                \texttt{id\_participante} & \texttt{INT}          & 4 B \\ \hline
+                \texttt{id\_evento}       & \texttt{INT}          & 4 B \\ \hline
+                \textbf{Total por linha}  & & \textbf{36 B} \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Espaço por linha na tabela Inscricao} \label{tab:bytes_inscricao}
+                \end{table}
+                \end{minipage}
+
+                \vspace{0.4cm}
+                \noindent\begin{minipage}{\textwidth}
+                \noindent\textbf{Tabela: Pagamento}\\[0.2cm]
+
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.3}
+                \begin{tabular}{|l|l|r|}
+                \hline
+                \textbf{Atributo} & \textbf{Tipo} & \textbf{Bytes} \\ \hline
+                \texttt{id\_pagamento}   & \texttt{INT}          & 4 B \\ \hline
+                \texttt{valor}           & \texttt{DECIMAL(8,2)} & 4 B \\ \hline
+                \texttt{data\_pagamento} & \texttt{DATETIME}     & 8 B \\ \hline
+                \texttt{metodo}          & \texttt{VARCHAR(20)}  & 21 B \\ \hline
+                \texttt{estado}          & \texttt{VARCHAR(15)}  & 16 B \\ \hline
+                \texttt{id\_inscricao}   & \texttt{INT}          & 4 B \\ \hline
+                \textbf{Total por linha} & & \textbf{57 B} \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Espaço por linha na tabela Pagamento} \label{tab:bytes_pagamento}
+                \end{table}
+                \end{minipage}
+
+                \vspace{0.4cm}
+                \noindent\begin{minipage}{\textwidth}
+                \noindent\textbf{Tabelas Associativas: Gere e Apresentada}\\[0.2cm]
+
+                As tabelas associativas contêm apenas chaves estrangeiras do tipo \texttt{INT} (4~B cada):
+
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.3}
+                \begin{tabular}{|l|l|r|}
+                \hline
+                \textbf{Tabela} & \textbf{Atributos} & \textbf{Bytes/linha} \\ \hline
+                \texttt{Gere}        & \texttt{id\_organizador} (4B) + \texttt{id\_evento} (4B)  & 8 B \\ \hline
+                \texttt{Apresentada} & \texttt{id\_sessao} (4B) + \texttt{id\_orador} (4B)       & 8 B \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Espaço por linha nas tabelas associativas} \label{tab:bytes_assoc}
+                \end{table}
+                \end{minipage}
+
+                \vspace{0.4cm}
+                \noindent\textbf{Estimativa Global do Espaço Inicial}\\[0.2cm]
+
+                Com base nos valores calculados acima e nas estimativas de número de registos
+                iniciais numa instalação real do EvenSync, obtém-se a seguinte estimativa global:
+
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.3}
+                \begin{tabular}{|l|r|r|r|}
+                \hline
+                \textbf{Tabela} & \textbf{Bytes/linha} & \textbf{Registos iniciais} & \textbf{Total (KB)} \\ \hline
+                \texttt{Participante}  & 323  & 500   & $\approx$158 KB \\ \hline
+                \texttt{Evento}        & 871  & 50    & $\approx$43 KB \\ \hline
+                \texttt{Organizador}   & 222  & 20    & $\approx$4 KB \\ \hline
+                \texttt{Sessao}        & 219  & 200   & $\approx$43 KB \\ \hline
+                \texttt{Orador}        & 307  & 100   & $\approx$30 KB \\ \hline
+                \texttt{Inscricao}     & 36   & 1\,000 & $\approx$35 KB \\ \hline
+                \texttt{Pagamento}     & 57   & 900   & $\approx$50 KB \\ \hline
+                \texttt{Gere}          & 8    & 80    & $<$1 KB \\ \hline
+                \texttt{Apresentada}   & 8    & 400   & $\approx$3 KB \\ \hline
+                \textbf{Subtotal}      &      &       & $\approx$\textbf{367 KB} \\ \hline
+                \textbf{+ 30\% (índices e overhead MySQL)} & & & $\approx$\textbf{477 KB} \\ \hline
+                \textbf{Total estimado} & & & $\approx$\textbf{500 KB} \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Estimativa global do espaço inicial da base de dados EvenSync} \label{tab:espaco_bd}
+                \end{table}
+
+                A margem de 30\% sobre o subtotal deve-se ao overhead interno do MySQL (cabeçalhos
+                de página InnoDB, metadados de índices, espaço livre pré-alocado por página). Esta
+                margem é conservadora e adequada para instalações de pequena e média dimensão.
+
+                \vspace{0.4cm}
+                \noindent\textbf{Taxa de Crescimento Anual}\\[0.2cm]
+
+                Estimando a atividade anual típica do sistema EvenSync, com base nos requisitos
+                levantados, projeta-se o seguinte crescimento:
+
+                \begin{table}[H]
+                \centering
+                \renewcommand{\arraystretch}{1.3}
+                \begin{tabular}{|l|r|r|r|}
+                \hline
+                \textbf{Tabela} & \textbf{Novos registos/ano} & \textbf{Bytes/linha} & \textbf{Crescimento (KB/ano)} \\ \hline
+                \texttt{Participante}  & 200   & 323 & $\approx$63 KB \\ \hline
+                \texttt{Evento}        & 10    & 871 & $\approx$9 KB \\ \hline
+                \texttt{Sessao}        & 50    & 219 & $\approx$11 KB \\ \hline
+                \texttt{Orador}        & 20    & 307 & $\approx$6 KB \\ \hline
+                \texttt{Inscricao}     & 1\,500 & 36  & $\approx$53 KB \\ \hline
+                \texttt{Pagamento}     & 1\,500 & 57  & $\approx$83 KB \\ \hline
+                \texttt{Gere + Apresentada} & 200 & 8  & $\approx$2 KB \\ \hline
+                \textbf{Total anual}   &       &    & $\approx$\textbf{227 KB/ano} \\ \hline
+                \textbf{+ 30\% overhead} &     &    & $\approx$\textbf{295 KB/ano} \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Taxa de crescimento anual estimada da base de dados EvenSync} \label{tab:crescimento_bd}
+                \end{table}
+
+                Ao fim de 5 anos de operação, o volume total estimado da base de dados não deverá
+                ultrapassar os \textbf{2 MB} ($\approx 500\,\text{KB} + 5 \times 295\,\text{KB}$),
+                o que confirma que a base de dados do EvenSync é extremamente compacta, não
+                requerendo estratégias de particionamento ou arquivamento de dados a curto ou médio
+                prazo.
+
+                \subsection{Definição e Caracterização de Vistas de Utilização em SQL}
+
+                Foram criadas três vistas com o objetivo de simplificar o acesso a informação frequentemente consultada, proteger a estrutura interna das tabelas e facilitar a implementação dos requisitos de manipulação.
+
+                \textbf{Vista \texttt{v\_ProgramaDetalhado} (RM2).} Apresenta o programa completo de cada evento, listando as sessões com os seus horários, sala e oradores associados, através de concatenação agrupada.
+
+                \begin{verbatim}
+CREATE OR REPLACE VIEW v_ProgramaDetalhado AS
+SELECT e.nome AS Evento, s.tema AS Sessao,
+        s.data AS Dia, s.hora_inicio AS Inicio,
+       s.sala AS Sala,
+       GROUP_CONCAT(o.nome SEPARATOR ' | ') AS Oradores
+FROM Evento e
+JOIN Sessao s ON e.id_evento = s.id_evento
+LEFT JOIN Apresentada apr ON s.id_sessao = apr.id_sessao
+LEFT JOIN Orador o ON apr.id_orador = o.id_orador
+GROUP BY s.id_sessao;
+                \end{verbatim}
+
+                \textbf{Vista \texttt{v\_DashboardFinanceiro} (RM5, RM10).} Agrega a informação de pagamentos por participante e evento, permitindo a consulta de receitas e pagamentos pendentes sem aceder diretamente às tabelas de inscrições e pagamentos.
+
+                \begin{verbatim}
+CREATE OR REPLACE VIEW v_DashboardFinanceiro AS
+SELECT p.nome AS Participante, e.nome AS Evento,
+       pag.valor AS Montante, pag.estado AS Estado_Pagamento,
+       pag.metodo AS Metodo
+FROM Participante p
+JOIN Inscricao i ON p.id_participante = i.id_participante
+JOIN Evento e ON i.id_evento = e.id_evento
+JOIN Pagamento pag ON i.id_inscricao = pag.id_inscricao;
+                \end{verbatim}
+
+                \textbf{Vista \texttt{v\_OcupacaoEventos} (RM6).} Calcula a taxa de ocupação de cada evento, com base no rácio entre inscrições confirmadas e capacidade máxima.
+
+                \begin{verbatim}
+CREATE OR REPLACE VIEW v_OcupacaoEventos AS
+SELECT e.nome AS Evento, e.capacidade AS Lotacao_Maxima,
+       COUNT(i.id_inscricao) AS Inscritos_Confirmados,
+       ROUND((COUNT(i.id_inscricao)/e.capacidade)*100, 2)
+           AS Percentagem_Ocupacao
+FROM Evento e
+LEFT JOIN Inscricao i
+    ON e.id_evento = i.id_evento AND i.estado = 'confirmada'
+GROUP BY e.id_evento;
+                \end{verbatim}
+
+                \subsection{Tradução das Interrogações do Utilizador para SQL}
+
+                Os dez Requisitos de Manipulação (RM1--RM10) foram traduzidos para SQL, recorrendo às tabelas e às vistas definidas. Apresentam-se de seguida as interrogações correspondentes.
+
+                \vspace{0.3cm}
+                \textbf{RM1 — Listar todos os eventos, com possibilidade de filtro por tipo, data ou localização:}
+                \begin{verbatim}
+SELECT id_evento, nome, tipo, numero_edicao,
+       data_inicio, data_fim, localizacao, capacidade
+FROM Evento
+WHERE tipo = 'Workshop'             -- filtro opcional por tipo
+  AND data_inicio >= '2026-01-01'   -- filtro opcional por data
+ORDER BY data_inicio;
+                \end{verbatim}
+
+                \textbf{RM2 — Programa completo de um evento (recorre à vista):}
+                \begin{verbatim}
+SELECT * FROM v_ProgramaDetalhado
+WHERE Evento = 'Workshop Flutter & Dart';
+                \end{verbatim}
+
+                \textbf{RM3 — Inscritos num determinado evento com estado da inscrição:}
+                \begin{verbatim}
+SELECT p.nome, p.email, i.estado, i.data_inscricao
+FROM Participante p
+JOIN Inscricao i ON p.id_participante = i.id_participante
+JOIN Evento e    ON i.id_evento = e.id_evento
+WHERE e.nome = 'Congresso Nacional de Cibersegurança'
+ORDER BY i.estado, p.nome;
+                \end{verbatim}
+
+                \textbf{RM4 — Histórico de inscrições de um participante:}
+                \begin{verbatim}
+SELECT e.nome AS Evento, e.data_inicio, i.estado,
+       i.data_inscricao
+FROM Inscricao i
+JOIN Evento e ON i.id_evento = e.id_evento
+WHERE i.id_participante = 5
+ORDER BY i.data_inscricao DESC;
+                \end{verbatim}
+
+                \textbf{RM5 — Total de receitas de um evento (pagamentos pagos):}
+                \begin{verbatim}
+SELECT e.nome AS Evento,
+       SUM(pag.valor) AS Total_Receitas
+FROM Evento e
+JOIN Inscricao i   ON e.id_evento = i.id_evento
+JOIN Pagamento pag ON i.id_inscricao = pag.id_inscricao
+WHERE pag.estado = 'pago'
+  AND e.nome = 'Workshop Flutter & Dart'
+GROUP BY e.id_evento;
+                \end{verbatim}
+
+                \textbf{RM6 — Eventos com maior taxa de ocupação:}
+                \begin{verbatim}
+SELECT * FROM v_OcupacaoEventos
+ORDER BY Percentagem_Ocupacao DESC;
+                \end{verbatim}
+
+                \textbf{RM7 — Oradores de um determinado evento:}
+                \begin{verbatim}
+SELECT DISTINCT o.nome, o.especialidade
+FROM Orador o
+JOIN Apresentada apr ON o.id_orador = apr.id_orador
+JOIN Sessao s ON apr.id_sessao = s.id_sessao
+JOIN Evento e ON s.id_evento = e.id_evento
+WHERE e.nome = 'Congresso Nacional de Cibersegurança';
+                \end{verbatim}
+
+                \textbf{RM8 — Sessões agendadas numa sala ou intervalo de datas:}
+                \begin{verbatim}
+SELECT s.tema, s.data, s.hora_inicio, s.hora_fim,
+       e.nome AS Evento
+FROM Sessao s
+JOIN Evento e ON s.id_evento = e.id_evento
+WHERE s.sala = 'Auditório B1'
+   OR (s.data BETWEEN '2026-06-01' AND '2026-06-30')
+ORDER BY s.data, s.hora_inicio;
+                \end{verbatim}
+
+                \textbf{RM9 — Oradores de uma determinada sessão:}
+                \begin{verbatim}
+SELECT o.nome, o.email, o.especialidade
+FROM Orador o
+JOIN Apresentada apr ON o.id_orador = apr.id_orador
+WHERE apr.id_sessao = 6;
+                \end{verbatim}
+
+                \textbf{RM10 — Pagamentos pendentes ou rejeitados, com participante e evento:}
+                \begin{verbatim}
+SELECT pag_v.Participante, pag_v.Evento,
+       pag_v.Montante, pag_v.Estado_Pagamento, pag_v.Metodo
+FROM v_DashboardFinanceiro pag_v
+WHERE pag_v.Estado_Pagamento IN ('pendente', 'rejeitado');
+                \end{verbatim}
+
+                Todas as interrogações foram testadas com o conjunto de dados de povoamento e produzem resultados corretos e não triviais.
+
+                \subsection{Indexação do Sistema de Dados}
+
+                Os índices têm como objetivo acelerar as consultas mais frequentes, identificadas a partir dos Requisitos de Manipulação. Para além dos índices automaticamente criados pelo MySQL sobre as chaves primárias e estrangeiras, foram definidos os seguintes índices adicionais:
+
+                \begin{table}[H]
+                \centering
+                \begin{tabular}{|l|l|l|l|}
+                \hline
+                \textbf{Índice} & \textbf{Tabela} & \textbf{Coluna(s)} & \textbf{Justificação (RM)} \\ \hline
+                \texttt{idx\_evento\_tipo}      & \texttt{Evento}    & \texttt{tipo}                    & RM1 — filtro por tipo \\ \hline
+                \texttt{idx\_evento\_datas}     & \texttt{Evento}    & \texttt{data\_inicio, data\_fim}  & RM1, RM8 — filtro por datas \\ \hline
+                \texttt{idx\_sessao\_sala\_data}& \texttt{Sessao}    & \texttt{sala, data}              & RM8, RC6 — consulta e controlo de sobreposição \\ \hline
+                \texttt{idx\_insc\_estado}      & \texttt{Inscricao} & \texttt{estado}                  & RM3, RM6 — filtro por estado \\ \hline
+                \texttt{idx\_pag\_estado}       & \texttt{Pagamento} & \texttt{estado}                  & RM5, RM10 — filtro por estado \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Índices adicionais definidos no EvenSync} \label{tab:indices}
+                \end{table}
+
+                A criação destes índices é realizada com os seguintes comandos:
+
+                \begin{verbatim}
+CREATE INDEX idx_evento_tipo       ON Evento(tipo);
+CREATE INDEX idx_evento_datas      ON Evento(data_inicio, data_fim);
+CREATE INDEX idx_sessao_sala_data  ON Sessao(sala, data);
+CREATE INDEX idx_insc_estado       ON Inscricao(estado);
+CREATE INDEX idx_pag_estado        ON Pagamento(estado);
+                \end{verbatim}
+
+                O índice composto \texttt{idx\_sessao\_sala\_data} é particularmente relevante porque é utilizado tanto nas consultas do RM8 como na verificação de sobreposições pelo gatilho que implementa o RC6, tornando essa verificação eficiente mesmo com um grande número de sessões registadas.
+
+                \subsection{Implementação de Procedimentos, Funções e Gatilhos}
+
+                Foram implementados três elementos de lógica de base de dados que automatizam regras de negócio críticas: um gatilho, um procedimento armazenado e uma função.
+
+                \subsubsection{Gatilho: \texttt{trg\_verificar\_sala\_disponivel} (RC6)}\mbox{}\\
+
+                Este gatilho é ativado \texttt{BEFORE INSERT} na tabela \texttt{Sessao} e verifica se existe sobreposição de horário na mesma sala e data. Caso exista, impede o registo e emite uma mensagem de erro, cumprindo o Requisito de Controlo RC6.
+
+                \begin{verbatim}
+DELIMITER $$
+CREATE TRIGGER trg_verificar_sala_disponivel
+BEFORE INSERT ON Sessao
+FOR EACH ROW
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM Sessao
+        WHERE sala = NEW.sala
+          AND data = NEW.data
+          AND (NEW.hora_inicio < hora_fim
+               AND NEW.hora_fim > hora_inicio)
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT =
+            'Erro: A sala já está ocupada neste horário!';
+    END IF;
+END$$
+DELIMITER ;
+                \end{verbatim}
+
+                \subsubsection{Procedimento: \texttt{sp\_confirmar\_pagamento}}\mbox{}\\
+
+                Este procedimento armazenado recebe o identificador de um pagamento, atualiza o seu estado para \texttt{'pago'} e, em cascata, atualiza o estado da inscrição associada para \texttt{'confirmada'}. Automatiza um fluxo operacional frequente e garante a consistência entre as duas tabelas.
+
+                \begin{verbatim}
+DELIMITER $$
+CREATE PROCEDURE sp_confirmar_pagamento(IN p_id_pagamento INT)
+BEGIN
+    UPDATE Pagamento
+       SET estado = 'pago', data_pagamento = NOW()
+     WHERE id_pagamento = p_id_pagamento;
+
+    UPDATE Inscricao i
+    JOIN Pagamento p ON i.id_inscricao = p.id_inscricao
+       SET i.estado = 'confirmada'
+     WHERE p.id_pagamento = p_id_pagamento;
+END$$
+DELIMITER ;
+                \end{verbatim}
+
+                A invocação é feita com: \texttt{CALL sp\_confirmar\_pagamento(3);}
+
+                \subsubsection{Função: \texttt{fn\_total\_gasto\_participante}}\mbox{}\\
+
+                Esta função calcula o total de montantes pagos por um dado participante, somando todos os pagamentos com estado \texttt{'pago'} associados às suas inscrições. Suporta diretamente o RM5 e pode ser integrada em qualquer consulta ou vista.
+
+                \begin{verbatim}
+                DELIMITER $$
+                CREATE FUNCTION fn_total_gasto_participante(
+                    p_id_participante INT)
+                RETURNS DECIMAL(10,2)
+                DETERMINISTIC
+                BEGIN
+                    DECLARE v_total DECIMAL(10,2);
+                    SELECT SUM(p.valor) INTO v_total
+                    FROM Pagamento p
+                    JOIN Inscricao i ON p.id_inscricao = i.id_inscricao
+                    WHERE i.id_participante = p_id_participante
+                    AND p.estado = 'pago';
+                    RETURN IFNULL(v_total, 0);
+                END$$
+                DELIMITER ;
+                \end{verbatim}
+
+                Exemplo de utilização: \texttt{SELECT fn\_total\_gasto\_participante(5);}
+
+                A tabela~\ref{tab:logica_bd} resume os elementos de lógica implementados e a sua correspondência com os requisitos.
+
+                \begin{table}[H]
+                \centering
+                \begin{tabular}{|l|l|l|}
+                \hline
+                \textbf{Elemento} & \textbf{Tipo} & \textbf{Requisito(s)} \\ \hline
+                \texttt{trg\_verificar\_sala\_disponivel} & Gatilho     & RC6 \\ \hline
+                \texttt{sp\_confirmar\_pagamento}         & Procedimento & RC2, RD8, RD9 \\ \hline
+                \texttt{fn\_total\_gasto\_participante}   & Função       & RM5 \\ \hline
+                \end{tabular}
+                \vspace{0.2cm}
+                \caption{Elementos de lógica implementados no EvenSync} \label{tab:logica_bd}
+                \end{table}
+        
+        \section{Conclusão e Trabalho Futuro}
+
+        O presente relatório documenta o processo de conceção e implementação do sistema de base de dados 
+        relacional para a plataforma EvenSync, desenvolvido a pedido de António Carlos Silva Abelha com o objetivo de 
+        centralizar e estruturar toda a informação associada à gestão de eventos académicos e profissionais.
+        
+        Ao longo das diferentes fases do projeto, a equipa percorreu o ciclo completo de desenvolvimento de 
+        um sistema de base de dados: desde o levantamento e análise de requisitos, passando pela modelação 
+        conceptual com o diagrama Entidade-Relacionamento, pela tradução para o modelo lógico relacional e 
+        respetiva normalização até à Terceira Forma Normal (3FN), até à implementação física em MySQL. Em 
+        cada etapa foram tomadas decisões técnicas devidamente justificadas, tendo sempre como referência os 
+        requisitos identificados e as boas práticas da engenharia de bases de dados.
+        
+        O modelo físico resultante é composto por nove tabelas — Participante, Evento, Organizador, Sessao, 
+        Orador, Inscricao, Pagamento, Gere e Apresentada — que cobrem integralmente os dez Requisitos de 
+        Descrição identificados. A integridade dos dados é assegurada por restrições de chave primária e estrangeira, 
+        restrições de domínio (CHECK) e restrições de unicidade, complementadas por um conjunto de gatilhos, procedimentos 
+        e funções que automatizam regras de negócio críticas, como a verificação de sobreposição de sessões na mesma sala e a 
+        atualização automática do estado de inscrição após confirmação de pagamento.
+        
+        A validação do modelo lógico através da álgebra relacional, utilizando a ferramenta RelaX, confirmou que todos os dez 
+        Requisitos de Manipulação (RM1–RM10) são expressíveis com base nas relações e atributos definidos, o que demonstra a 
+        completude e adequação do modelo ao problema em causa. A tradução posterior para SQL, com recurso a vistas de utilização 
+        e a interrogações parametrizadas, permitiu concretizar esses requisitos num sistema funcional e testado.
+        
+        Em termos globais, considera-se que os objetivos definidos no Capítulo 1 foram atingidos na sua totalidade. O sistema 
+        desenvolvido é tecnicamente robusto, normalizado, eficiente e alinhado com as necessidades reais do cliente.
+        
+        Trabalho Futuro. Apesar do sistema desenvolvido cobrir com sucesso todos os requisitos identificados, existem várias 
+        dimensões em que o EvenSync poderá ser evoluído em trabalho futuro:
+
+        \begin{itemize}
+            \item \textbf{Emissão de certificados de participação:} o modelo atual não
+            contempla a geração ou o registo de certificados para os participantes. Uma
+            extensão natural seria adicionar uma entidade \texttt{Certificado} associada
+            à inscrição, com data de emissão e código de validação único;
+
+            \item \textbf{Avaliação de eventos e oradores:} seria útil incorporar um
+            mecanismo de feedback que permitisse aos participantes avaliar sessões e oradores,
+            enriquecendo a análise pós-evento e apoiando a melhoria contínua;
+
+            \item \textbf{Suporte multilingue e internacionalização:} a base de dados
+            encontra-se preparada para conteúdos em português, mas uma evolução para um
+            contexto internacional exigiria a adaptação do esquema para suportar múltiplos
+            idiomas nos campos descritivos;
+
+            \item \textbf{Integração com sistemas externos:} a exposição dos dados via API
+            REST permitiria integrar o EvenSync com plataformas de pagamento, sistemas de
+            envio de email ou ferramentas de gestão académica já existentes nas instituições;
+
+            \item \textbf{Auditoria e rastreabilidade:} a adição de tabelas de auditoria
+            (\textit{audit log}) que registassem todas as alterações ao estado de inscrições
+            e pagamentos aumentaria a transparência e facilitaria a resolução de disputas.
+        \end{itemize}
+                
+        \section{Bibliografia}
+
+        \begin{thebibliography}{99}
+
+    \bibitem{ramakrishnan2003}
+    Ramakrishnan, R., \& Gehrke, J. (2003).
+    \textit{Database Management Systems} (3rd ed.).
+    McGraw-Hill.
+
+    \bibitem{elmasri2015}
+    Elmasri, R., \& Navathe, S. B. (2015).
+    \textit{Fundamentals of Database Systems} (7th ed.).
+    Pearson.
+
+    \bibitem{date2004}
+    Date, C. J. (2004).
+    \textit{An Introduction to Database Systems} (8th ed.).
+    Addison-Wesley.
+
+    \bibitem{mysql2024}
+    Oracle Corporation. (2024).
+    \textit{MySQL 8.0 Reference Manual}.
+    Disponível em: \texttt{https://dev.mysql.com/doc/refman/8.0/en/}
+
+    \bibitem{relaX}
+    Guter, J., \& Specht, G. (2022).
+    \textit{RelaX --- Relational Algebra Calculator}.
+    Disponível em: \texttt{https://dbis-uibk.github.io/relax/}
+
+    \bibitem{codd1970}
+    Codd, E. F. (1970).
+    A Relational Model of Data for Large Shared Data Banks.
+    \textit{Communications of the ACM}, 13(6), 377--387.
+
+    \bibitem{eventbrite}
+    Eventbrite. (2024).
+    \textit{Eventbrite --- Discover and Create Events Worth Experiencing}.
+    Disponível em: \texttt{https://www.eventbrite.com/}
+
+    \bibitem{meetup}
+    Meetup. (2024).
+    \textit{Meetup --- Find events near you}.
+    Disponível em: \texttt{https://www.meetup.com/}
+
+\end{thebibliography}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\newpage
+\section{Lista de Siglas e Acrónimos}
+
+\noindent
+\textbf{BD} -- Base de Dados\\
+SGBD -- Sistema de Gestão de Bases de Dados\\
+ER -- Entidade-Relacionamento\\
+SQL -- \textit{Structured Query Language}\\
+DDL -- \textit{Data Definition Language}\\
+MySQL -- \textit{My Structured Query Language}\\
+PK -- \textit{Primary Key}\\
+FK -- \textit{Foreign Key}\\
+RM -- Requisito de Manipulação\\
+RD -- Requisito de Descrição\\
+RC -- Requisito de Controlo\\
+1FN -- Primeira Forma Normal\\
+2FN -- Segunda Forma Normal\\
+3FN -- Terceira Forma Normal\\
+DF -- Dependência Funcional\\
+N:M -- Cardinalidade Muitos-para-Muitos\\
+P:T -- Participação Parcial : Participação Total\\
+API -- \textit{Application Programming Interface}\\
+REST -- \textit{Representational State Transfer}\\
+LEI -- Licenciatura em Engenharia Informática\\
+UMinho -- Universidade do Minho
+
+% ─────────────────────────────────────────────────────────────────────────────
+\newpage
+\section{Anexos}
+
+\appendix
+
+\section{Script DDL --- Criação do Esquema Físico}
+\label{apx:ddl}
+
+O script seguinte cria a base de dados \texttt{eventsync} e todas as tabelas,
+restrições e chaves estrangeiras do modelo físico do EvenSync (MySQL~8.x).
+
+\begin{small}
+\begin{verbatim}
+-- =============================================================
+--  EvenSync — Script de Criação do Esquema (Modelo Físico)
+--  Base de Dados — LCC 2025/2026
+--  SGBD: MySQL 8.x
+--
+--  CORREÇÕES APLICADAS (v2):
+--  [C1] Evento      — adicionado numero_edicao (RD1 exige-o explicitamente)
+--  [C2] Participante — telemovel passou a NOT NULL (RD7: campo obrigatório)
+--  [C3] Sessao      — adicionado id_evento FK (1:N em vez de N:M)
+--                   — sala passou a NOT NULL (RC6: controlo de sobreposição)
+--  [C4] Tabela Tem  — REMOVIDA (era N:M sem base nos requisitos;
+--                     substituída pela FK id_evento em Sessao)
+--  [OK] Pagamento   — uq_pag_inscricao (UNIQUE) já garantia o 1:1; mantido
+--
+--  CORREÇÕES APLICADAS (v3):
+--  [C5] Evento.tipo — CONSTRAINT CHECK adicionada para restringir os
+--                     valores aceites a: 'conferencia', 'workshop',
+--                     'corporativo', 'seminario'
+-- =============================================================
+
+DROP DATABASE IF EXISTS eventsync;
+CREATE DATABASE eventsync
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
+USE eventsync;
+
+-- -------------------------------------------------------------
+-- 1. Participante
+--    RD7: nome, email, telefone e organização
+--    [C2] telemovel: NULL → NOT NULL
+-- -------------------------------------------------------------
+CREATE TABLE Participante (
+    id_participante INT          NOT NULL AUTO_INCREMENT,
+    nome            VARCHAR(100) NOT NULL,
+    email           VARCHAR(100) NOT NULL,
+    telemovel       VARCHAR(15)  NOT NULL,          -- [C2] era NULL
+    organizacao     VARCHAR(100)     NULL,
+
+    CONSTRAINT pk_participante       PRIMARY KEY (id_participante),
+    CONSTRAINT uq_participante_email UNIQUE      (email)
+);
+
+-- -------------------------------------------------------------
+-- 2. Evento
+--    RD1: id, nome, tipo, numero_edicao, data_inicio, data_fim,
+--         localizacao, capacidade, descricao
+--    [C1] numero_edicao: campo novo (estava omitido)
+--    [C5] tipo: restrito a conferencia | workshop | corporativo | seminario
+-- -------------------------------------------------------------
+CREATE TABLE Evento (
+    id_evento      INT          NOT NULL AUTO_INCREMENT,
+    nome           VARCHAR(150) NOT NULL,
+    tipo           VARCHAR(50)  NOT NULL,
+    numero_edicao  INT          NOT NULL,           -- [C1] novo campo
+    data_inicio    DATE         NOT NULL,
+    data_fim       DATE         NOT NULL,
+    localizacao    VARCHAR(150) NOT NULL,
+    descricao      TEXT             NULL,
+    capacidade     INT          NOT NULL,
+
+    CONSTRAINT pk_evento            PRIMARY KEY (id_evento),
+    CONSTRAINT ck_evento_tipo       CHECK (tipo IN ('conferencia','workshop','corporativo','seminario')),  -- [C5]
+    CONSTRAINT ck_evento_datas      CHECK (data_inicio <= data_fim),
+    CONSTRAINT ck_evento_capacidade CHECK (capacidade > 0),
+    CONSTRAINT ck_evento_edicao     CHECK (numero_edicao > 0)
+);
+
+-- -------------------------------------------------------------
+-- 3. Organizador
+--    RD2: id, nome, email, telefone
+-- -------------------------------------------------------------
+CREATE TABLE Organizador (
+    id_organizador INT          NOT NULL AUTO_INCREMENT,
+    nome           VARCHAR(100) NOT NULL,
+    email          VARCHAR(100) NOT NULL,
+    telefone       VARCHAR(15)  NOT NULL,
+
+    CONSTRAINT pk_organizador       PRIMARY KEY (id_organizador),
+    CONSTRAINT uq_organizador_email UNIQUE      (email)
+);
+
+-- -------------------------------------------------------------
+-- 4. Sessao
+--    RD4: id, titulo, sala, data, hora_inicio, hora_fim, descricao
+--    RC6: não pode haver sobreposição de sessões na mesma sala
+--    [C3a] id_evento INT NOT NULL FK → Evento  (1:N — RD4 "associadas a UM evento")
+--    [C3b] sala: NULL → NOT NULL  (RC6 pressupõe sala sempre preenchida)
+--    [C4]  tabela Tem removida; relação gerida por este FK
+-- -------------------------------------------------------------
+CREATE TABLE Sessao (
+    id_sessao   INT          NOT NULL AUTO_INCREMENT,
+    tema        VARCHAR(150) NOT NULL,
+    data        DATE         NOT NULL,
+    hora_inicio TIME         NOT NULL,
+    hora_fim    TIME         NOT NULL,
+    sala        VARCHAR(50)  NOT NULL,              -- [C3b] era NULL
+    id_evento   INT          NOT NULL,              -- [C3a] novo FK
+
+    CONSTRAINT pk_sessao        PRIMARY KEY (id_sessao),
+    CONSTRAINT fk_sessao_evento FOREIGN KEY (id_evento)
+        REFERENCES Evento(id_evento)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT ck_sessao_horas  CHECK (hora_inicio < hora_fim)
+);
+
+-- -------------------------------------------------------------
+-- 5. Orador
+--    RD5: id, nome, email, biografia, especialidade
+-- -------------------------------------------------------------
+CREATE TABLE Orador (
+    id_orador     INT          NOT NULL AUTO_INCREMENT,
+    nome          VARCHAR(100) NOT NULL,
+    email         VARCHAR(100) NOT NULL,
+    especialidade VARCHAR(100) NOT NULL,
+
+    CONSTRAINT pk_orador       PRIMARY KEY (id_orador),
+    CONSTRAINT uq_orador_email UNIQUE      (email)
+);
+
+-- -------------------------------------------------------------
+-- 6. Inscricao  (R1: Participante 1—N; R2: Evento 1—N)
+--    RD8: id, data_inscricao, estado
+--    RC1: um participante não pode ter mais de uma inscrição activa
+--         no mesmo evento → UNIQUE(id_participante, id_evento)
+-- -------------------------------------------------------------
+CREATE TABLE Inscricao (
+    id_inscricao    INT         NOT NULL AUTO_INCREMENT,
+    data_inscricao  DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    estado          VARCHAR(15) NOT NULL DEFAULT 'pendente',
+    id_participante INT         NOT NULL,
+    id_evento       INT         NOT NULL,
+
+    CONSTRAINT pk_inscricao        PRIMARY KEY (id_inscricao),
+    CONSTRAINT fk_insc_part        FOREIGN KEY (id_participante)
+        REFERENCES Participante(id_participante)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_insc_evento      FOREIGN KEY (id_evento)
+        REFERENCES Evento(id_evento)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT uq_insc_part_evento UNIQUE (id_participante, id_evento),  -- RC1
+    CONSTRAINT ck_insc_estado      CHECK  (estado IN ('pendente','confirmada','cancelada'))
+);
+
+-- -------------------------------------------------------------
+-- 7. Pagamento  (R3: Inscricao 1—1)
+--    RD9: id, valor, data_pagamento, metodo, estado
+--    RC2: cada inscrição tem no máximo um pagamento
+--    [OK] uq_pag_inscricao (UNIQUE) já existia e garante o 1:1
+-- -------------------------------------------------------------
+CREATE TABLE Pagamento (
+    id_pagamento   INT          NOT NULL AUTO_INCREMENT,
+    valor          DECIMAL(8,2) NOT NULL,
+    data_pagamento DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    metodo         VARCHAR(20)  NOT NULL,
+    estado         VARCHAR(15)  NOT NULL DEFAULT 'pendente',
+    id_inscricao   INT          NOT NULL,
+
+    CONSTRAINT pk_pagamento     PRIMARY KEY (id_pagamento),
+    CONSTRAINT fk_pag_insc      FOREIGN KEY (id_inscricao)
+        REFERENCES Inscricao(id_inscricao)
+        ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT uq_pag_inscricao UNIQUE (id_inscricao),                    -- RC2 / 1:1
+    CONSTRAINT ck_pag_metodo    CHECK  (metodo IN ('cartao','transferencia','MBWay','numerario')),
+    CONSTRAINT ck_pag_estado    CHECK  (estado IN ('pendente','pago','rejeitado')),
+    CONSTRAINT ck_pag_valor     CHECK  (valor > 0)
+);
+
+-- -------------------------------------------------------------
+-- 8. Gere  (R4: Organizador N—M Evento)
+--    RD3: um organizador pode gerir múltiplos eventos e vice-versa
+-- -------------------------------------------------------------
+CREATE TABLE Gere (
+    id_organizador INT NOT NULL,
+    id_evento      INT NOT NULL,
+
+    CONSTRAINT pk_gere        PRIMARY KEY (id_organizador, id_evento),
+    CONSTRAINT fk_gere_org    FOREIGN KEY (id_organizador)
+        REFERENCES Organizador(id_organizador)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_gere_evento FOREIGN KEY (id_evento)
+        REFERENCES Evento(id_evento)
+        ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+-- -------------------------------------------------------------
+-- 9. Apresentada  (R6: Sessao N—M Orador)
+--    RD6: uma sessão pode ter vários oradores; um orador pode
+--         apresentar em várias sessões
+-- -------------------------------------------------------------
+CREATE TABLE Apresentada (
+    id_sessao INT NOT NULL,
+    id_orador INT NOT NULL,
+
+    CONSTRAINT pk_apresentada PRIMARY KEY (id_sessao, id_orador),
+    CONSTRAINT fk_apr_sessao  FOREIGN KEY (id_sessao)
+        REFERENCES Sessao(id_sessao)
+        ON UPDATE CASCADE ON DELETE CASCADE,
+    CONSTRAINT fk_apr_orador  FOREIGN KEY (id_orador)
+        REFERENCES Orador(id_orador)
+        ON UPDATE CASCADE ON DELETE CASCADE
+);
+
+-- =============================================================
+--  Verificação: listar tabelas criadas (deve mostrar 9 tabelas)
+--  Participante, Evento, Organizador, Sessao, Orador,
+--  Inscricao, Pagamento, Gere, Apresentada
+-- =============================================================
+SHOW TABLES;
+\end{verbatim}
+\end{small}
+
+\newpage
+\section{Script de Povoamento}
+\label{apx:populacao}
+
+O script seguinte insere o conjunto de dados de teste utilizado para validar
+os Requisitos de Manipulação (RM1--RM10) e as regras de integridade
+(RC1--RC6).
+
+\begin{small}
+\begin{verbatim}
+-- =============================================================
+--  EvenSync — Povoamento da Base de Dados
+--  Base de Dados — LCC 2025/2026
+--  6 Organizadores | 7 Eventos | 8 Sessões | 8 Oradores
+--  10 Participantes | 14 Inscrições | 14 Pagamentos
+-- =============================================================
+
+USE eventsync;
+
+-- -------------------------------------------------------------
+-- 1. ORGANIZADORES (IDs 1–6)
+-- -------------------------------------------------------------
+INSERT INTO Organizador (nome, email, telefone) VALUES
+('José Bumblebee',  'jose.bumblebee@eventsync.pt',      '253000001'),
+('André Marques',   'a111634@alunos.uminho.pt',          '253604401'),
+('Bruno Freitas',   'a110016@alunos.uminho.pt',          '253604402'),
+('João Ribeiro',    'a111041@alunos.uminho.pt',          '253604403'),
+('Tiago Santos',    'a110313@alunos.uminho.pt',          '253604404'),
+('Nelson Antunes',  'a110360@alunos.uminho.pt',          '253604405');
+
+-- -------------------------------------------------------------
+-- 2. EVENTOS (IDs 1–7)
+--    Cobre os 4 tipos permitidos: conferencia, workshop,
+--    corporativo, seminario
+-- -------------------------------------------------------------
+INSERT INTO Evento (nome, tipo, numero_edicao, data_inicio, data_fim, localizacao, capacidade, descricao) VALUES
+('Workshop Flutter & Dart',              'workshop',    2,  '2026-05-25', '2026-05-25', 'DI-A1',       45,  'Desenvolvimento mobile multiplataforma.'),
+('Congresso Nacional de Cibersegurança', 'conferencia', 5,  '2026-06-10', '2026-06-12', 'Auditório B1',300, 'Debate sobre ameaças e defesa digital.'),
+('Hackathon UMinho 2026',                'workshop',    1,  '2026-09-01', '2026-09-03', 'CP1',         100, '48 horas de código sem parar.'),
+('Sessão Solene de Abertura LCC',        'corporativo', 32, '2026-09-15', '2026-09-15', 'Auditório B2',150, 'Boas-vindas aos novos alunos.'),
+('Seminário de Bases de Dados',          'seminario',   3,  '2026-10-05', '2026-10-05', 'DI-B1',       60,  'Tendências e práticas em SGBD relacionais.'),
+('Encontro de Inovação Empresarial',     'corporativo', 7,  '2026-10-20', '2026-10-21', 'Auditório B2',200, 'Networking e apresentação de casos de sucesso.'),
+('Conferência de Inteligência Artificial','conferencia', 2,  '2026-11-20', '2026-11-22', 'Auditório B1',250, 'Avanços recentes em IA e Machine Learning.');
+
+-- -------------------------------------------------------------
+-- 3. GERE — Organizador gere Evento (N:M)
+-- -------------------------------------------------------------
+INSERT INTO Gere (id_organizador, id_evento) VALUES
+(1, 1), (1, 2),   -- José gere Workshop e Congresso
+(2, 3),           -- André gere Hackathon
+(3, 4), (6, 4),   -- Bruno e Nelson gerem Sessão Solene
+(4, 5), (4, 6),   -- João gere Seminário e Encontro
+(5, 7);           -- Tiago gere Conferência de IA
+
+-- -------------------------------------------------------------
+-- 4. ORADORES (IDs 1–8)
+-- -------------------------------------------------------------
+INSERT INTO Orador (nome, email, especialidade) VALUES
+('Prof. Alberto Silva',  'alberto@di.uminho.pt',     'Engenharia de Software'),
+('Eng. Maria Fontes',    'mfontes@checkpoint.com',   'Network Security'),
+('Dr. Ricardo Jorge',    'rjorge@google.com',        'Cloud Computing'),
+('Sara Antunes',         'sara@flutter.dev',         'Mobile Dev'),
+('Nelson Antunes',       'nantunes@di.uminho.pt',    'Distributed Databases'),
+('Prof. Paulo Martins',  'pmartins@di.uminho.pt',    'Inteligência Artificial'),
+('Dra. Sofia Costa',     'scosta@inovacao.pt',       'Inovação Empresarial'),
+('Eng. Rui Pereira',     'rpereira@checkpoint.com',  'Cibersegurança');
+
+-- -------------------------------------------------------------
+-- 5. SESSÕES (IDs 1–8)
+-- -------------------------------------------------------------
+INSERT INTO Sessao (tema, data, hora_inicio, hora_fim, sala, id_evento) VALUES
+('Introdução ao Flutter',           '2026-05-25', '09:00:00', '11:00:00', 'DI-A1',       1),
+('Widgets Avançados',               '2026-05-25', '11:30:00', '13:00:00', 'DI-A1',       1),
+('Painel: IA e Cibersegurança',     '2026-06-10', '14:30:00', '16:00:00', 'Auditório B1',2),
+('Criptografia Quântica',           '2026-06-11', '10:00:00', '12:00:00', 'Auditório B1',2),
+('Final Pitch & Demo Day',          '2026-09-03', '15:00:00', '18:00:00', 'CP1',         3),
+('Abertura Oficial',                '2026-09-15', '09:00:00', '10:00:00', 'Auditório B2',4),
+('Fundamentos de BD Relacionais',   '2026-10-05', '10:00:00', '12:00:00', 'DI-B1',       5),
+('Tendências em Machine Learning',  '2026-11-20', '14:00:00', '16:00:00', 'Auditório B1',7);
+
+-- -------------------------------------------------------------
+-- 6. APRESENTADA — Orador apresenta Sessão (N:M)
+-- -------------------------------------------------------------
+INSERT INTO Apresentada (id_sessao, id_orador) VALUES
+(1, 4),         -- Sara na sessão de Flutter Intro
+(2, 4),         -- Sara em Widgets Avançados
+(3, 1), (3, 2), -- Alberto e Maria no painel de IA
+(4, 8),         -- Rui na Criptografia Quântica
+(5, 5),         -- Nelson no Hackathon
+(7, 5),         -- Nelson no Seminário de BD
+(8, 6);         -- Paulo em Machine Learning
+
+-- -------------------------------------------------------------
+-- 7. PARTICIPANTES (IDs 1–10)
+-- -------------------------------------------------------------
+INSERT INTO Participante (nome, email, telemovel, organizacao) VALUES
+('Tiago Santos',    'tiago.a110313@alunos.uminho.pt', '910000001', 'UMinho'),
+('Bruno Freitas',   'bruno.a110016@alunos.uminho.pt', '910000002', 'UMinho'),
+('João Silva',      'jsilva@empresa.pt',               '920000001', 'TechCorp'),
+('Maria Oliveira',  'moliveira@gmail.com',             '930000001',  NULL),
+('Ricardo Costa',   'rcosta@hotmail.com',              '960000001', 'IT Solutions'),
+('Sílvia Mendes',   'smendes@alunos.uminho.pt',        '910000003', 'UMinho'),
+('Nuno Rocha',      'nuno.rocha@ieee.org',             '910000004', 'IEEE Student Branch'),
+('Beatriz Dias',    'beatriz@gmail.com',               '920000002',  NULL),
+('Fernando Pessoa', 'fpessoa@literatura.pt',           '910000005', 'Casa Fernando Pessoa'),
+('Marta Ferreira',  'marta.f@uminho.pt',               '253000010', 'UMinho');
+
+-- -------------------------------------------------------------
+-- 8. INSCRIÇÕES (IDs 1–14)
+--    Estados variados para testar RM3, RM4, RM10
+--    UNIQUE(id_participante, id_evento) garante RC1
+-- -------------------------------------------------------------
+INSERT INTO Inscricao (id_participante, id_evento, estado) VALUES
+(1, 1, 'confirmada'), (2, 1, 'confirmada'), (3, 1, 'pendente'),     -- Workshop Flutter
+(1, 2, 'confirmada'), (4, 2, 'confirmada'), (5, 2, 'cancelada'),    -- Congresso
+(6, 2, 'confirmada'), (7, 2, 'confirmada'), (8, 2, 'confirmada'),   -- Congresso (cont.)
+(1, 3, 'confirmada'), (9, 3, 'confirmada'), (10, 3, 'confirmada'),  -- Hackathon
+(1, 4, 'confirmada'), (10, 4, 'confirmada');                        -- Sessão Solene
+
+-- -------------------------------------------------------------
+-- 9. PAGAMENTOS (IDs 1–14)
+--    Métodos e estados distintos para testar RM5, RM10
+--    uq_pag_inscricao garante RC2 (1 pagamento por inscrição)
+--    Todas as inscrições têm pagamento (R3 P:T — Inscrição parcial, Pagamento total)
+-- -------------------------------------------------------------
+INSERT INTO Pagamento (valor, metodo, estado, id_inscricao) VALUES
+(10.00, 'MBWay',        'pago',      1),  -- Tiago pagou Workshop
+(10.00, 'cartao',       'pago',      2),  -- Bruno pagou Workshop
+(10.00, 'transferencia','pendente',  3),  -- João Silva pagamento pendente (inscrição pendente)
+(25.00, 'transferencia','pago',      4),  -- Tiago pagou Congresso
+(25.00, 'MBWay',        'pendente',  5),  -- Maria pagamento pendente
+(25.00, 'cartao',       'pago',      6),  -- Sílvia pagou Congresso
+(25.00, 'cartao',       'pago',      7),  -- Nuno pagou Congresso
+(25.00, 'transferencia','pago',      8),  -- Beatriz pagou Congresso
+(25.00, 'MBWay',        'rejeitado', 9),  -- Beatriz 2.º pagamento rejeitado
+(5.00,  'numerario',    'pago',      10), -- Tiago pagou Hackathon
+(5.00,  'MBWay',        'pago',      11), -- Fernando Pessoa pagou Hackathon
+(5.00,  'cartao',       'pago',      12), -- Marta pagou Hackathon
+(5.00,  'numerario',    'pago',      13), -- Tiago pagou Sessão Solene
+(5.00,  'MBWay',        'pago',      14); -- Marta pagou Sessão Solene
+
+\end{verbatim}
+\end{small}
+
+\newpage
+\section{Vistas, Gatilho, Procedimento, Função e Interrogações SQL}
+\label{apx:queries}
+
+O script seguinte contém as três vistas de utilização, o gatilho de
+verificação de sala, o procedimento de confirmação de pagamento, a função
+de cálculo de total gasto e a tradução das interrogações RM1--RM10 para SQL.
+
+\begin{small}
+\begin{verbatim}
+CREATE OR REPLACE VIEW v_ProgramaDetalhado AS
+SELECT 
+    e.nome AS Evento,
+    s.tema AS Sessao,
+    s.data AS Dia,
+    s.hora_inicio AS Inicio,
+    s.sala AS Sala,
+    GROUP_CONCAT(o.nome SEPARATOR ' | ') AS Oradores
+FROM Evento e
+JOIN Sessao s ON e.id_evento = s.id_evento
+LEFT JOIN Apresentada apr ON s.id_sessao = apr.id_sessao
+LEFT JOIN Orador o ON apr.id_orador = o.id_orador
+GROUP BY s.id_sessao;
+
+CREATE OR REPLACE VIEW v_DashboardFinanceiro AS
+SELECT 
+    p.nome AS Participante,
+    e.nome AS Evento,
+    pag.valor AS Montante,
+    pag.estado AS Estado_Pagamento,
+    pag.metodo AS Metodo
+FROM Participante p
+JOIN Inscricao i ON p.id_participante = i.id_participante
+JOIN Evento e ON i.id_evento = e.id_evento
+JOIN Pagamento pag ON i.id_inscricao = pag.id_inscricao;
+
+CREATE OR REPLACE VIEW v_OcupacaoEventos AS
+SELECT 
+    e.nome AS Evento,
+    e.capacidade AS Lotação_Máxima,
+    COUNT(i.id_inscricao) AS Inscritos_Confirmados,
+    ROUND((COUNT(i.id_inscricao) / e.capacidade) * 100, 2) AS Percentagem_Ocupacao
+FROM Evento e
+LEFT JOIN Inscricao i ON e.id_evento = i.id_evento AND i.estado = 'confirmada'
+GROUP BY e.id_evento;
+
+DELIMITER $$
+
+CREATE TRIGGER trg_verificar_sala_disponivel
+BEFORE INSERT ON Sessao
+FOR EACH ROW
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM Sessao
+        WHERE sala = NEW.sala 
+            AND data = NEW.data
+            AND (
+            (NEW.hora_inicio < hora_fim AND NEW.hora_fim > hora_inicio)
+        )
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Erro: A sala já está ocupada neste horário!';
+    END IF;
+END$$
+
+DELIMITER ;
+
+DELIMITER $$
+
+CREATE PROCEDURE sp_confirmar_pagamento(IN p_id_pagamento INT)
+BEGIN
+    -- 1. Atualiza o pagamento
+    UPDATE Pagamento SET estado = 'pago', data_pagamento = NOW() 
+    WHERE id_pagamento = p_id_pagamento;
+    
+    -- 2. Atualiza a inscrição associada
+    UPDATE Inscricao i
+    JOIN Pagamento p ON i.id_inscricao = p.id_inscricao
+    SET i.estado = 'confirmada'
+    WHERE p.id_pagamento = p_id_pagamento;
+END$$
+
+DELIMITER ;
+
+DELIMITER $$
+
+CREATE FUNCTION fn_total_gasto_participante(p_id_participante INT) 
+RETURNS DECIMAL(10,2)
+DETERMINISTIC
+BEGIN
+    DECLARE v_total DECIMAL(10,2);
+    SELECT SUM(p.valor) INTO v_total
+    FROM Pagamento p
+    JOIN Inscricao i ON p.id_inscricao = i.id_inscricao
+    WHERE i.id_participante = p_id_participante AND p.estado = 'pago';
+    RETURN IFNULL(v_total, 0);
+END$$
+
+DELIMITER ;
+
+-- ============================================================
+-- TRADUÇÃO DAS INTERROGAÇÕES DO UTILIZADOR PARA SQL (RM1-RM10)
+-- ============================================================
+
+-- RM1: Listar todos os eventos, com filtro por tipo, data ou localização
+SELECT id_evento, nome, tipo, numero_edicao,
+       data_inicio, data_fim, localizacao, capacidade
+FROM Evento
+WHERE tipo = 'Workshop'             -- filtro opcional por tipo
+  AND data_inicio >= '2026-01-01'   -- filtro opcional por data
+ORDER BY data_inicio;
+
+-- RM2: Programa completo de um evento (recorre à vista)
+SELECT * FROM v_ProgramaDetalhado
+WHERE Evento = 'Workshop Flutter & Dart';
+
+-- RM3: Inscritos num determinado evento com estado da inscrição
+SELECT p.nome, p.email, i.estado, i.data_inscricao
+FROM Participante p
+JOIN Inscricao i ON p.id_participante = i.id_participante
+JOIN Evento e    ON i.id_evento = e.id_evento
+WHERE e.nome = 'Congresso Nacional de Cibersegurança'
+ORDER BY i.estado, p.nome;
+
+-- RM4: Histórico de inscrições de um participante
+SELECT e.nome AS Evento, e.data_inicio, i.estado,
+       i.data_inscricao
+FROM Inscricao i
+JOIN Evento e ON i.id_evento = e.id_evento
+WHERE i.id_participante = 5
+ORDER BY i.data_inscricao DESC;
+
+-- RM5: Total de receitas de um evento (pagamentos com estado 'pago')
+SELECT e.nome AS Evento,
+       SUM(pag.valor) AS Total_Receitas
+FROM Evento e
+JOIN Inscricao i   ON e.id_evento = i.id_evento
+JOIN Pagamento pag ON i.id_inscricao = pag.id_inscricao
+WHERE pag.estado = 'pago'
+  AND e.nome = 'Workshop Flutter & Dart'
+GROUP BY e.id_evento;
+
+-- RM6: Eventos com maior taxa de ocupação (recorre à vista)
+SELECT * FROM v_OcupacaoEventos
+ORDER BY Percentagem_Ocupacao DESC;
+
+-- RM7: Oradores de um determinado evento
+SELECT DISTINCT o.nome, o.especialidade
+FROM Orador o
+JOIN Apresentada apr ON o.id_orador = apr.id_orador
+JOIN Sessao s ON apr.id_sessao = s.id_sessao
+JOIN Evento e ON s.id_evento = e.id_evento
+WHERE e.nome = 'Congresso Nacional de Cibersegurança';
+
+-- RM8: Sessões agendadas numa sala ou intervalo de datas
+SELECT s.tema, s.data, s.hora_inicio, s.hora_fim,
+       e.nome AS Evento
+FROM Sessao s
+JOIN Evento e ON s.id_evento = e.id_evento
+WHERE s.sala = 'Auditório B1'
+   OR (s.data BETWEEN '2026-06-01' AND '2026-06-30')
+ORDER BY s.data, s.hora_inicio;
+
+-- RM9: Oradores de uma determinada sessão
+SELECT o.nome, o.email, o.especialidade
+FROM Orador o
+JOIN Apresentada apr ON o.id_orador = apr.id_orador
+WHERE apr.id_sessao = 6;
+
+-- RM10: Pagamentos pendentes ou rejeitados, com participante e evento
+SELECT pag_v.Participante, pag_v.Evento,
+       pag_v.Montante, pag_v.Estado_Pagamento, pag_v.Metodo
+FROM v_DashboardFinanceiro pag_v
+WHERE pag_v.Estado_Pagamento IN ('pendente', 'rejeitado');
+
+\end{verbatim}
+\end{small}
+
+\newpage
+\section{Diagrama Entidade-Relacionamento (tamanho completo)}
+\label{apx:er}
+
+\begin{figure}[H]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=1.3\textwidth]{../imagens/mod_conceptual.png}%
+    }
+    \caption{Diagrama ER completo do sistema EvenSync (notação de Chen)}
+\end{figure}
+
+\newpage
+\section{Modelo Lógico (tamanho completo)}
+\label{apx:logico}
+
+\begin{figure}[H]
+    \makebox[\textwidth][c]{%
+        \includegraphics[width=1.2\textwidth]{../imagens/modLgico.png}%
+    }
+    \caption{Modelo lógico do sistema EvenSync (gerado com MySQL Workbench)}
+\end{figure}
+
+
+\end{document}
